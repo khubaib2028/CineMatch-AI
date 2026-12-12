@@ -2,34 +2,42 @@
 
 **AI-Powered Movie Recommendation System**
 
-Discover. Match. Watch.
+*Discover. Match. Watch.*
 
-CineMatch AI is a Python-based movie recommendation project designed to recommend similar movies using movie metadata and machine learning techniques.
+CineMatch AI is a Python-based movie recommendation system that aims to help users discover similar movies through content-based filtering and machine learning techniques.
+
+The project is being developed step by step, from data exploration and preprocessing to building an intelligent recommendation engine and an interactive web application.
 
 ## 🚀 Project Overview
 
-The goal of CineMatch AI is to build a recommendation system that helps users discover movies based on their interests.
+The goal of CineMatch AI is to recommend movies based on their content, including movie titles and genres.
 
-The project is being developed step by step, starting with data exploration and progressing towards content-based movie recommendations.
+The recommendation system will use **TF-IDF Vectorization** and **Cosine Similarity** to identify movies with similar content.
+
+The project focuses on understanding the complete machine learning workflow, from raw data processing to application development and deployment.
 
 ## 🛠️ Tech Stack
 
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Matplotlib
-- Seaborn
-- Streamlit
-- Jupyter Notebook
+- **Programming Language:** Python
+- **Data Analysis:** Pandas, NumPy
+- **Machine Learning:** Scikit-learn
+- **Data Visualization:** Matplotlib, Seaborn
+- **Web Application:** Streamlit
+- **Development Environment:** Jupyter Notebook, VS Code
+- **Version Control:** Git and GitHub
 
 ## 📂 Project Structure
 
 ```text
 CineMatch-AI/
+│
 ├── data/
+│   └── README.txt
+│
 ├── notebooks/
-│   └── 01_data_exploration.ipynb
+│   ├── 01_data_exploration.ipynb
+│   └── 02_data_preprocessing.ipynb
+│
 ├── app.py
 ├── recommender.py
 ├── requirements.txt
@@ -37,82 +45,131 @@ CineMatch-AI/
 └── .gitignore
 ```
 
+**Note:** The MovieLens CSV dataset files are stored locally and excluded from this Git repository through `.gitignore`.
+
 ## 📊 Dataset
 
-This project uses the **MovieLens Latest Small Dataset** provided by GroupLens Research.
+This project uses the **MovieLens Latest Small Dataset**, provided by GroupLens Research.
 
-Dataset source: https://grouplens.org/datasets/movielens/latest/
+- Dataset: MovieLens Latest Small
+- Movies: 9,742
+- Ratings: 100,836
+- Users: 610
+- Tag applications: 3,683
 
-Download `ml-latest-small.zip` and extract the CSV files into the `data/` directory:
+**Dataset source:** [GroupLens – MovieLens Latest Datasets](https://grouplens.org/datasets/movielens/latest/)
 
-- movies.csv
-- ratings.csv
-- tags.csv
-- links.csv
+### Dataset Setup
 
-The dataset files are excluded from this Git repository.
+1. Download `ml-latest-small.zip` from the official GroupLens website.
+2. Extract the ZIP file.
+3. Copy the following CSV files into the project's `data/` directory:
+
+   - `movies.csv`
+   - `ratings.csv`
+   - `tags.csv`
+   - `links.csv`
+
+The dataset files are excluded from GitHub to keep the repository lightweight. Users must download the dataset separately before running the notebooks.
 
 ## ✅ Current Progress
 
-**Day 1 – Data Exploration and Analysis**
+### Day 1 – Data Exploration and Analysis
 
-- Python virtual environment setup.
-- Required libraries installed.
-- MovieLens dataset integrated locally.
-- Movie dataset loaded using Pandas.
-- Missing values and duplicate records checked.
-- Movie genre analysis performed.
-- Genre distribution visualized.
-- Ratings dataset explored.
-- Rating statistics and distribution analyzed.
-- Top 10 most-rated movies identified.
-- Movie and ratings data merged using `movieId`.
+- Set up a Python virtual environment.
+- Installed and verified the required Python libraries.
+- Downloaded and integrated the MovieLens dataset locally.
+- Loaded and explored the movie dataset using Pandas.
+- Checked missing values and duplicate records.
+- Identified unique movie genres.
+- Analyzed genre distribution.
+- Visualized movie genre distribution using data visualization libraries.
+- Loaded and explored the ratings dataset.
+- Analyzed rating statistics and rating distribution.
+- Identified the top 10 most-rated movies.
+- Merged movie and rating information using `movieId`.
+
+### Day 2 – Data Preprocessing and Feature Engineering
+
+- Created the `02_data_preprocessing.ipynb` notebook.
+- Loaded and inspected the MovieLens movie dataset.
+- Extracted release years from movie titles using Regular Expressions.
+- Identified 13 movies with missing or non-standard release year formats.
+- Replaced missing release years with `Unknown`.
+- Identified 34 movies with no listed genres.
+- Replaced missing genre labels with `Unknown`.
+- Cleaned genre text by replacing pipe (`|`) separators with spaces.
+- Created a combined `movie_features` column using movie titles and genres.
+- Removed release years from titles in the combined text features while preserving the original title column.
+- Validated all 9,742 movie records.
+- Confirmed zero missing and zero empty movie features.
+- Prepared the `movie_text` data for TF-IDF Vectorization.
 
 ## 🔜 Upcoming Development
 
-- Data preprocessing and feature engineering.
-- Content-based recommendation system.
-- TF-IDF vectorization.
-- Cosine similarity.
-- Interactive Streamlit application.
-- Testing and deployment.
+- TF-IDF Vectorization.
+- Numerical representation of movie features.
+- Cosine Similarity calculation.
+- Content-Based Movie Recommendation Engine.
+- Recommendation function to suggest similar movies.
+- Interactive Streamlit Web Application.
+- Testing, debugging, and UI improvements.
+- Application deployment.
+- Final project documentation.
 
-## ⚙️ Installation
+## ⚙️ Installation and Setup
 
-Clone the repository:
+### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/khubaib2028/CineMatch-AI.git
+
 cd CineMatch-AI
 ```
 
-Create a virtual environment:
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it on Windows PowerShell:
+### 3. Activate the Virtual Environment
+
+For Windows PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+### 4. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Download and extract the MovieLens dataset into `data/`.
+### 5. Download the Dataset
+
+Download the MovieLens Latest Small Dataset from the official GroupLens website and extract its CSV files into the `data/` directory.
+
+### 6. Start Exploring
+
+Open the project in VS Code and run the Jupyter notebooks inside the `notebooks/` directory.
+
+## 🎯 Project Goals
+
+- Build an end-to-end movie recommendation system.
+- Understand content-based filtering.
+- Apply NLP and text vectorization techniques.
+- Implement similarity-based recommendations.
+- Develop an interactive application using Streamlit.
+- Deploy the project and make it accessible online.
 
 ## 👨‍💻 Author
 
 **Khubaib Alam**
 
-GitHub: https://github.com/khubaib2028
-
-LinkedIn: https://www.linkedin.com/in/khubaib454/
+- **GitHub:** [khubaib2028](https://github.com/khubaib2028)
+- **LinkedIn:** [Khubaib Alam](https://www.linkedin.com/in/khubaib454/)
 
 ---
 
