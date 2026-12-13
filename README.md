@@ -4,7 +4,7 @@
 
 *Discover. Match. Watch.*
 
-CineMatch AI is a Python-based movie recommendation system that aims to help users discover similar movies through content-based filtering and machine learning techniques.
+CineMatch AI is a Python-based movie recommendation system designed to help users discover similar movies through content-based filtering and machine learning techniques.
 
 The project is being developed step by step, from data exploration and preprocessing to building an intelligent recommendation engine and an interactive web application.
 
@@ -12,7 +12,7 @@ The project is being developed step by step, from data exploration and preproces
 
 The goal of CineMatch AI is to recommend movies based on their content, including movie titles and genres.
 
-The recommendation system will use **TF-IDF Vectorization** and **Cosine Similarity** to identify movies with similar content.
+The recommendation system uses **TF-IDF Vectorization** to convert movie text into numerical representations. These representations will be compared using **Cosine Similarity** to identify movies with similar content.
 
 The project focuses on understanding the complete machine learning workflow, from raw data processing to application development and deployment.
 
@@ -51,13 +51,13 @@ CineMatch-AI/
 
 This project uses the **MovieLens Latest Small Dataset**, provided by GroupLens Research.
 
-- Dataset: MovieLens Latest Small
-- Movies: 9,742
-- Ratings: 100,836
-- Users: 610
-- Tag applications: 3,683
+- **Dataset:** MovieLens Latest Small
+- **Movies:** 9,742
+- **Ratings:** 100,836
+- **Users:** 610
+- **Tag Applications:** 3,683
 
-**Dataset source:** [GroupLens – MovieLens Latest Datasets](https://grouplens.org/datasets/movielens/latest/)
+**Dataset Source:** [GroupLens – MovieLens Latest Datasets](https://grouplens.org/datasets/movielens/latest/)
 
 ### Dataset Setup
 
@@ -83,7 +83,7 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Checked missing values and duplicate records.
 - Identified unique movie genres.
 - Analyzed genre distribution.
-- Visualized movie genre distribution using data visualization libraries.
+- Visualized movie genre distribution.
 - Loaded and explored the ratings dataset.
 - Analyzed rating statistics and rating distribution.
 - Identified the top 10 most-rated movies.
@@ -105,13 +105,22 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Confirmed zero missing and zero empty movie features.
 - Prepared the `movie_text` data for TF-IDF Vectorization.
 
+### Day 3 – TF-IDF Vectorization
+
+- Imported `TfidfVectorizer` from Scikit-learn.
+- Created the TF-IDF Vectorizer.
+- Applied `fit_transform()` to convert movie text features into numerical TF-IDF vectors.
+- Generated a TF-IDF matrix with **9,742 movies and 9,185 features**.
+- Explored the vocabulary learned by the vectorizer.
+- Identified **9,185 unique vocabulary tokens**.
+- Analyzed individual TF-IDF scores using `Toy Story (1995)` as an example.
+- Explored the importance of movie title and genre words through their TF-IDF scores.
+
 ## 🔜 Upcoming Development
 
-- TF-IDF Vectorization.
-- Numerical representation of movie features.
 - Cosine Similarity calculation.
 - Content-Based Movie Recommendation Engine.
-- Recommendation function to suggest similar movies.
+- Recommendation function to suggest five similar movies.
 - Interactive Streamlit Web Application.
 - Testing, debugging, and UI improvements.
 - Application deployment.
@@ -123,7 +132,6 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 
 ```bash
 git clone https://github.com/khubaib2028/CineMatch-AI.git
-
 cd CineMatch-AI
 ```
 
