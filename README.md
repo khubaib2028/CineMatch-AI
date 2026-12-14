@@ -127,10 +127,22 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Implemented invalid movie input handling.
 - Verified recommendation results using cosine similarity scores.
 
+### Day 5 – Build Reusable Movie Recommendation Module
+
+- Created and organized the `recommender.py` Python module.
+- Imported the required Python and Scikit-learn libraries.
+- Implemented the `load_movies()` function to load and preprocess movie data.
+- Implemented the `build_model()` function to create the TF-IDF vectorizer and feature matrix.
+- Implemented the `recommend_movies()` function to generate movie recommendations.
+- Tested the recommendation module independently from the Jupyter Notebook.
+- Successfully generated recommendations for `Toy Story (1995)` and `Jumanji (1995)`.
+- Tested invalid movie input handling.
+- Verified that the recommendation module returns the expected movie titles and similarity scores.
+
 ## 🔜 Upcoming Development
 
-- Organize recommendation logic into the `recommender.py` module.
 - Build an interactive Streamlit Web Application.
+- Integrate the reusable recommendation module with the application.
 - Add movie selection and recommendation display.
 - Improve the user interface and user experience.
 - Perform testing and debugging.
