@@ -12,9 +12,9 @@ The project is being developed step by step, from data exploration and preproces
 
 The goal of CineMatch AI is to recommend movies based on their content, including movie titles and genres.
 
-The recommendation system uses **TF-IDF Vectorization** to convert movie text into numerical representations. These representations will be compared using **Cosine Similarity** to identify movies with similar content.
+The recommendation system uses **TF-IDF Vectorization** to convert movie text into numerical representations and **Cosine Similarity** to identify movies with similar content.
 
-The project focuses on understanding the complete machine learning workflow, from raw data processing to application development and deployment.
+The project focuses on understanding the complete machine learning workflow, from raw data processing to recommendation engine development, application development, and deployment.
 
 ## 🛠️ Tech Stack
 
@@ -116,15 +116,26 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Analyzed individual TF-IDF scores using `Toy Story (1995)` as an example.
 - Explored the importance of movie title and genre words through their TF-IDF scores.
 
+### Day 4 – Cosine Similarity and Recommendation Engine
+
+- Imported `cosine_similarity` from Scikit-learn.
+- Calculated cosine similarity between movie TF-IDF vectors.
+- Generated similarity scores for all 9,742 movies for a selected movie.
+- Identified the top 5 most similar movies.
+- Created a reusable `recommend_movies()` function.
+- Tested movie recommendations using `Toy Story (1995)` and `Jumanji (1995)`.
+- Implemented invalid movie input handling.
+- Verified recommendation results using cosine similarity scores.
+
 ## 🔜 Upcoming Development
 
-- Cosine Similarity calculation.
-- Content-Based Movie Recommendation Engine.
-- Recommendation function to suggest five similar movies.
-- Interactive Streamlit Web Application.
-- Testing, debugging, and UI improvements.
-- Application deployment.
-- Final project documentation.
+- Organize recommendation logic into the `recommender.py` module.
+- Build an interactive Streamlit Web Application.
+- Add movie selection and recommendation display.
+- Improve the user interface and user experience.
+- Perform testing and debugging.
+- Deploy the application.
+- Complete final project documentation.
 
 ## ⚙️ Installation and Setup
 
