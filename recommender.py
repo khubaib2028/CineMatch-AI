@@ -1,3 +1,4 @@
+
 # Import required libraries
 
 import pandas as pd
@@ -53,6 +54,7 @@ def load_movies():
 
     return movies
 
+
 # Build TF-IDF recommendation model
 
 def build_model(movies):
@@ -67,9 +69,24 @@ def build_model(movies):
 
     return tfidf, tfidf_matrix
 
+
 # Generate movie recommendations
 
 def recommend_movies(movie_title, movies, tfidf_matrix, top_n=5):
+
+    # Validate movie title
+    if not isinstance(movie_title, str) or not movie_title.strip():
+        print("Please provide a valid movie title.")
+        return None
+
+    # Validate recommendation count
+    if (
+        not isinstance(top_n, int)
+        or isinstance(top_n, bool)
+        or top_n <= 0
+    ):
+        print("top_n must be a positive integer.")
+        return None
 
     # Find the selected movie
     matching_indices = np.flatnonzero(

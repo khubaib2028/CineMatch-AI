@@ -24,8 +24,27 @@ def load_recommendation_system():
     return movies, tfidf, tfidf_matrix
 
 
-# Load recommendation resources
-movies, tfidf, tfidf_matrix = load_recommendation_system()
+# Load recommendation resources with error handling
+try:
+
+    with st.spinner("Loading movie recommendation system..."):
+        movies, tfidf, tfidf_matrix = load_recommendation_system()
+
+except FileNotFoundError:
+
+    st.error(
+        "Movie dataset not found! "
+        "Please download movies.csv into the data folder."
+    )
+    st.stop()
+
+except Exception:
+
+    st.error(
+        "Unable to load the recommendation system. "
+        "Please check the dataset and application setup."
+    )
+    st.stop()
 
 
 # Display application heading
@@ -71,45 +90,61 @@ st.write("Selected Movie:", selected_movie)
 # Recommendation button
 if st.button("✨ Get Recommendations"):
 
-    # Generate movie recommendations
-    recommendations = recommender.recommend_movies(
-        selected_movie,
-        movies,
-        tfidf_matrix,
-        top_n=5
-    )
+    try:
 
-    # Display recommendations
-    if recommendations is not None:
-
-        st.subheader("🎬 Your Recommended Movies")
-
-        # Rename columns for better presentation
-        display_recommendations = recommendations.rename(
-            columns={
-                "title": "Movie Title",
-                "similarity_score": "Similarity Score"
-            }
+        # Generate movie recommendations
+        recommendations = recommender.recommend_movies(
+            selected_movie,
+            movies,
+            tfidf_matrix,
+            top_n=5
         )
 
-        # Display formatted recommendation table
-        st.dataframe(
-            display_recommendations,
-            width="stretch",
-            hide_index=True,
-            column_config={
-                "Movie Title": st.column_config.TextColumn(
-                    "Movie Title"
-                ),
-                "Similarity Score": st.column_config.NumberColumn(
-                    "Similarity Score",
-                    format="%.4f"
-                )
-            }
-        )
+        # Handle empty recommendation results
+        if recommendations is None or recommendations.empty:
 
-        # Display information about similarity scores
-        st.caption(
-            "Similarity scores represent content similarity, "
-            "not movie ratings."
+            st.warning(
+                "No recommendations found. "
+                "Please select another movie."
+            )
+
+        else:
+
+            st.subheader("🎬 Your Recommended Movies")
+
+            # Rename columns for better presentation
+            display_recommendations = recommendations.rename(
+                columns={
+                    "title": "Movie Title",
+                    "similarity_score": "Similarity Score"
+                }
+            )
+
+            # Display formatted recommendation table
+            st.dataframe(
+                display_recommendations,
+                width="stretch",
+                hide_index=True,
+                column_config={
+                    "Movie Title": st.column_config.TextColumn(
+                        "Movie Title"
+                    ),
+                    "Similarity Score": st.column_config.NumberColumn(
+                        "Similarity Score",
+                        format="%.4f"
+                    )
+                }
+            )
+
+            # Display information about similarity scores
+            st.caption(
+                "Similarity scores represent content similarity, "
+                "not movie ratings."
+            )
+
+    except Exception:
+
+        st.error(
+            "Unable to generate recommendations. "
+            "Please try again."
         )
