@@ -40,6 +40,7 @@ CineMatch-AI/
 │
 ├── app.py
 ├── recommender.py
+├── test_recommender.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
@@ -156,14 +157,35 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Successfully tested recommendations using `Toy Story (1995)` and `Jumanji (1995)`.
 - Verified the application locally at `http://localhost:8501`.
 
+### Day 7 – Testing, Validation and Error Handling
+
+- Created `test_recommender.py` for automated testing.
+- Used Python's built-in `unittest` framework.
+- Implemented **13 automated test cases** for the recommendation system.
+- Tested the movie dataset count (9,742 records).
+- Verified that movie features contain no missing values.
+- Tested the recommendation count and verified that the selected movie is excluded from recommendations.
+- Verified that similarity scores are returned in descending order.
+- Tested invalid, empty, whitespace-only, and `None` movie title inputs.
+- Validated `top_n` inputs, including zero, negative, non-integer, and Boolean values.
+- Improved input validation in the `recommend_movies()` function.
+- Added error handling for missing datasets and recommendation system loading failures.
+- Added error handling for recommendation generation in the Streamlit application.
+- Tested the application using `Toy Story (1995)` and `Jumanji (1995)`.
+- Successfully passed all **13 automated tests**.
+
 ## 🔜 Upcoming Development
 
-- Perform additional application testing.
-- Improve the user interface and user experience.
-- Handle edge cases and application errors.
-- Optimize application performance.
-- Deploy the application.
-- Complete final project documentation.
+- Redesign the Streamlit interface with a premium dark-themed movie discovery dashboard.
+- Add a sidebar with Home, Explore, Favourites, Genres, and My Collection sections.
+- Integrate the TMDb API for movie posters, backdrops, and additional movie information.
+- Implement movie search and genre filters.
+- Add popular and personalized movie discovery sections.
+- Implement a Surprise Me feature.
+- Develop Favourites and Watchlist functionality.
+- Add detailed movie information and recommendation explanations.
+- Improve application performance and user experience.
+- Perform final testing and deploy the application.
 
 ## ⚙️ Installation and Setup
 
@@ -210,6 +232,14 @@ Open the local application in your browser:
 http://localhost:8501
 ```
 
+### 7. Run Automated Tests
+
+To run the recommendation system tests:
+
+```bash
+python -m unittest test_recommender.py -v
+```
+
 ## 🎯 Project Goals
 
 - Build an end-to-end movie recommendation system.
@@ -217,6 +247,7 @@ http://localhost:8501
 - Apply NLP and text vectorization techniques.
 - Implement similarity-based recommendations.
 - Develop an interactive application using Streamlit.
+- Integrate movie metadata and posters.
 - Deploy the project and make it accessible online.
 
 ## 👨‍💻 Author
