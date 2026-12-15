@@ -70,7 +70,7 @@ This project uses the **MovieLens Latest Small Dataset**, provided by GroupLens 
    - `tags.csv`
    - `links.csv`
 
-The dataset files are excluded from GitHub to keep the repository lightweight. Users must download the dataset separately before running the notebooks.
+The dataset files are excluded from GitHub to keep the repository lightweight. Users must download the dataset separately before running the notebooks or application.
 
 ## ✅ Current Progress
 
@@ -139,13 +139,29 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Tested invalid movie input handling.
 - Verified that the recommendation module returns the expected movie titles and similarity scores.
 
+### Day 6 – Streamlit Web Application
+
+- Created an interactive web application using Streamlit.
+- Integrated the reusable `recommender.py` module with `app.py`.
+- Implemented model loading and caching using `st.cache_resource`.
+- Loaded the MovieLens dataset and TF-IDF recommendation model.
+- Displayed the total number of available movies (9,742).
+- Created an alphabetical movie selection dropdown.
+- Set `Toy Story (1995)` as the default selected movie.
+- Implemented a Get Recommendations button.
+- Displayed the top 5 recommended movies with their similarity scores.
+- Improved recommendation table formatting and column labels.
+- Formatted similarity scores to four decimal places.
+- Added an explanation clarifying that similarity scores are not movie ratings.
+- Successfully tested recommendations using `Toy Story (1995)` and `Jumanji (1995)`.
+- Verified the application locally at `http://localhost:8501`.
+
 ## 🔜 Upcoming Development
 
-- Build an interactive Streamlit Web Application.
-- Integrate the reusable recommendation module with the application.
-- Add movie selection and recommendation display.
+- Perform additional application testing.
 - Improve the user interface and user experience.
-- Perform testing and debugging.
+- Handle edge cases and application errors.
+- Optimize application performance.
 - Deploy the application.
 - Complete final project documentation.
 
@@ -182,9 +198,17 @@ pip install -r requirements.txt
 
 Download the MovieLens Latest Small Dataset from the official GroupLens website and extract its CSV files into the `data/` directory.
 
-### 6. Start Exploring
+### 6. Run the Application
 
-Open the project in VS Code and run the Jupyter notebooks inside the `notebooks/` directory.
+```bash
+python -m streamlit run app.py
+```
+
+Open the local application in your browser:
+
+```text
+http://localhost:8501
+```
 
 ## 🎯 Project Goals
 
