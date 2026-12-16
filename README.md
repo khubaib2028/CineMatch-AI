@@ -140,6 +140,15 @@ CineMatch-AI/
 ├── day18_user_profile_bootstrap.csv
 ├── day18_user_profile_seed_diagnostics.csv
 │
+├── evaluate_day19_multisplit.py
+├── test_day19_multisplit.py
+│
+├── day19_multisplit_split_results.csv
+├── day19_multisplit_model_summary.csv
+├── day19_multisplit_user_metrics.csv
+├── day19_multisplit_bootstrap_summary.csv
+├── day19_seed_diagnostics.csv
+│
 ├── test_recommender.py
 ├── test_collaborative.py
 ├── test_hybrid.py
@@ -579,6 +588,59 @@ The following values are the mean of the five split-level metrics. Standard devi
 - **Day 18 model decision:** retain the user-profile approach as an experimental content-model direction. Do not integrate it into the production recommender or replace the current hybrid. Validate it across multiple random splits and paired user-level uncertainty estimates before considering further adoption.
 - The Day 18 scripts and CSV outputs are offline experiments. The production `recommender.py`, `hybrid_recommender.py`, and `app.py` remain unchanged.
 
+### Day 19 – User Profile Recommendation: Five-Split Validation
+
+- Developed `evaluate_day19_multisplit.py` to validate the Day 18 multi-seed user-profile recommendation model across five different random train-test splits.
+- Reused the existing Day 18 user-profile recommendation module and evaluation pipeline without modifying the production recommendation system.
+- Evaluated five random states: **42, 2026, 7, 21, and 100**.
+- Used per-user **80:20 train-test splits**, a relevance threshold of **4.0**, and a recommendation cutoff of **Top 10**.
+- Compared five models: Single-Seed Content, Multi-Seed Profile Content, Collaborative Filtering, Single-Seed Hybrid, and Profile-Based Hybrid.
+- Evaluated an average of **601.2 users per split**, with a paired user-cluster analysis covering **609 unique users**.
+- Performed paired user-level bootstrap analysis with **10,000 iterations**, aggregating each user's repeated split observations before resampling.
+- Created `test_day19_multisplit.py` with **4 automated tests** covering model-summary calculations, repeated-user aggregation, bootstrap confidence intervals, and input validation. All **4 tests passed**.
+- Successfully ran the combined regression suite covering production and experimental recommendation modules: **85/85 tests passed**.
+- Successfully compiled both Day 19 Python files using `python -m py_compile`.
+
+#### Day 19 – Five-Split Model Comparison
+
+The following results show the mean of five split-level evaluations. Standard deviations are reported for the corresponding metrics.
+
+| Model | Precision@10 Mean | Precision@10 Std | Recall@10 Mean | Recall@10 Std | NDCG@10 Mean | NDCG@10 Std | Catalog Coverage (%) Mean |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Collaborative Filtering | **0.14603** | 0.00940 | **0.13291** | 0.00846 | **0.18966** | 0.01248 | 3.68507 |
+| Single-Seed Hybrid (25/75) | 0.14138 | 0.00896 | 0.12817 | 0.00903 | 0.18072 | 0.01119 | 5.19195 |
+| Profile-Based Hybrid (25/75) | 0.13695 | 0.00832 | 0.12205 | 0.00646 | 0.17661 | 0.01016 | 4.07719 |
+| Multi-Seed Profile Content | 0.01843 | 0.00243 | 0.01962 | 0.00137 | 0.02512 | 0.00279 | 8.45206 |
+| Single-Seed Content | 0.00666 | 0.00120 | 0.00685 | 0.00058 | 0.01049 | 0.00132 | **24.97228** |
+
+#### Day 19 – Paired User-Cluster Bootstrap Results
+
+The comparison measures the profile-based model minus its corresponding single-seed baseline. Confidence intervals use 10,000 bootstrap iterations across 609 user clusters.
+
+| Comparison | Metric | Mean Difference | 95% CI Lower | 95% CI Upper |
+|---|---|---:|---:|---:|
+| Profile Content vs Single-Seed Content | Precision@10 | +0.01168 | +0.00918 | +0.01423 |
+| Profile Content vs Single-Seed Content | Recall@10 | +0.01286 | +0.00961 | +0.01650 |
+| Profile Content vs Single-Seed Content | NDCG@10 | **+0.01471** | **+0.01091** | **+0.01879** |
+| Profile Hybrid vs Single-Seed Hybrid | Precision@10 | -0.00432 | -0.00617 | -0.00248 |
+| Profile Hybrid vs Single-Seed Hybrid | Recall@10 | -0.00586 | -0.00890 | -0.00279 |
+| Profile Hybrid vs Single-Seed Hybrid | NDCG@10 | **-0.00386** | **-0.00700** | **-0.00077** |
+
+**Key Findings:**
+
+- Multi-Seed Profile Content achieved a higher mean NDCG@10 (**0.02512**) than Single-Seed Content (**0.01049**) across all five splits.
+- Its paired user-level NDCG@10 improvement was **+0.01471**, with a 95% bootstrap confidence interval of **(+0.01091, +0.01879)**.
+- Profile-Based Hybrid achieved lower mean NDCG@10 (**0.17661**) than Single-Seed Hybrid (**0.18072**).
+- Its paired user-level NDCG@10 difference was **-0.00386**, with a 95% bootstrap confidence interval of **(-0.00700, -0.00077)**.
+- Multi-Seed Profile Content had lower catalog coverage (**8.45206%**) than Single-Seed Content (**24.97228%**), indicating a relevance-versus-catalogue-coverage trade-off.
+- Profile-based experiments used an average of approximately **17.6 profile seeds per user**, with a maximum of 20.
+
+**Day 19 Model Decision:** Retain Multi-Seed Profile Content as a promising experimental content model. Do not integrate Profile-Based Hybrid into production because it underperformed the Single-Seed Hybrid baseline in this evaluation. Further validation on additional datasets and evaluation protocols is needed before production adoption.
+
+**Evaluation methodology note:** The five random states are repeated holdout splits of the same MovieLens dataset, not five independent datasets. The paired bootstrap aggregates repeated observations by user before resampling. The confidence intervals describe uncertainty conditional on this dataset and these selected splits; they do not establish generalization to other datasets.
+
+Production `recommender.py`, `hybrid_recommender.py`, and `app.py` remain unchanged.
+
 ## 🔜 Upcoming Development
 
 ### TMDb API Integration
@@ -759,6 +821,38 @@ python evaluate_day18_user_profile.py
 The Day 18 output CSV files contain the model comparison, per-user metrics, bootstrap summary, and seed-selection diagnostics.
 
 **Day 18 experiment note:** The reported comparison is based on one random split (random state 42). It is exploratory, does not establish generalization across splits, and does not justify production integration.
+
+### 11. Run Day 19 Multi-Split Validation
+
+Run the Day 19 evaluator:
+
+```bash
+python evaluate_day19_multisplit.py
+```
+
+Run the Day 19 unit tests:
+
+```bash
+python -m unittest test_day19_multisplit -v
+```
+
+Run the combined production and experimental regression tests:
+
+```bash
+python -m unittest test_recommender test_collaborative test_hybrid test_hybrid_v3 test_hybrid_rank_fusion test_content_user_profile test_day19_multisplit -v
+```
+
+The Day 19 evaluator generates five CSV output files:
+
+- `day19_multisplit_split_results.csv`
+- `day19_multisplit_model_summary.csv`
+- `day19_multisplit_user_metrics.csv`
+- `day19_multisplit_bootstrap_summary.csv`
+- `day19_seed_diagnostics.csv`
+
+These experiments require the MovieLens CSV files in the `data/` directory.
+
+**Day 19 experiment note:** All results are offline experiments. They do not modify production recommendation modules.
 
 ## 🎯 Project Goals
 
