@@ -131,6 +131,15 @@ CineMatch-AI/
 ├── day17_multisplit_bootstrap_summary.csv
 ├── day17_multisplit_candidate_diagnostics.csv
 │
+├── content_user_profile.py
+├── evaluate_day18_user_profile.py
+├── test_content_user_profile.py
+│
+├── day18_user_profile_comparison.csv
+├── day18_user_profile_user_metrics.csv
+├── day18_user_profile_bootstrap.csv
+├── day18_user_profile_seed_diagnostics.csv
+│
 ├── test_recommender.py
 ├── test_collaborative.py
 ├── test_hybrid.py
@@ -546,6 +555,30 @@ The following values are the mean of the five split-level metrics. Standard devi
 - The five random states are repeated holdout splits of the same MovieLens dataset, not five independent datasets. The bootstrap resamples users after aggregating their repeated split observations; inference remains conditional on this dataset and the selected splits.
 - **Day 17 model decision:** retain Collaborative Filtering as the best-ranking model in this evaluation and Original Hybrid 25/75 as the preferred hybrid baseline. Keep V3 Hybrid as an experimental alternative for catalogue discovery, but do not integrate it into production. Percentile-rank fusion was not selected. Production application files remained unchanged.
 
+### Day 18 – User Profile-Based Content Recommendation Experiments
+
+- Created a separate experimental `content_user_profile.py` module to generate content recommendations from multiple positively rated movies in a user's training profile instead of relying on a single seed movie.
+- Implemented profile-seed selection with a configurable seed limit and a fallback to the user's highest-rated training movies when the preferred seed selection is unavailable.
+- Ensured recommendations exclude movies already rated in the training profile, respect the requested recommendation count, return finite scores, and are sorted in descending score order.
+- Created `test_content_user_profile.py` with **10 automated tests** covering profile validation, seed limits, fallback behavior, rated-movie exclusion, output columns, score validity, sorting, and recommendation limits. All **10 tests passed**.
+- Created `evaluate_day18_user_profile.py` to compare Collaborative Filtering, Single-Seed Hybrid, Profile-Based Hybrid, Multi-Seed Profile Content, and Single-Seed Content.
+- Evaluated **600 eligible users** using random state **42**. This was a single-split experiment, so the results are exploratory and require multi-split validation before broader conclusions can be drawn.
+
+#### Day 18 – Initial NDCG@10 Comparison
+
+| Model | NDCG@10 |
+|---|---:|
+| Collaborative Filtering | **0.19752** |
+| Single-Seed Hybrid | 0.18947 |
+| Profile-Based Hybrid | 0.18144 |
+| Multi-Seed Profile Content | 0.02809 |
+| Single-Seed Content | 0.01066 |
+
+- The Multi-Seed Profile Content model achieved a higher NDCG@10 than Single-Seed Content in this split (**0.02809** versus **0.01066**).
+- Profile-Based Hybrid did not outperform Single-Seed Hybrid (**0.18144** versus **0.18947**) and remained below Collaborative Filtering (**0.19752**).
+- **Day 18 model decision:** retain the user-profile approach as an experimental content-model direction. Do not integrate it into the production recommender or replace the current hybrid. Validate it across multiple random splits and paired user-level uncertainty estimates before considering further adoption.
+- The Day 18 scripts and CSV outputs are offline experiments. The production `recommender.py`, `hybrid_recommender.py`, and `app.py` remain unchanged.
+
 ## 🔜 Upcoming Development
 
 ### TMDb API Integration
@@ -710,6 +743,22 @@ python evaluate_day17_multisplit.py
 Day 17 output files include the comparison, paired-user, bootstrap, overlap, content-score, candidate-composition, and multi-split result CSVs listed in the Project Structure section.
 
 **Day 17 experiment note:** These files are offline experimental tools. They do not replace the production `hybrid_recommender.py`, `recommender.py`, or `app.py`. The Day 17 results did not justify integrating V3 Hybrid or percentile-rank fusion into the production application.
+
+### 10. Run Day 18 User Profile Experiments
+
+The Day 18 scripts evaluate multi-seed user-profile content recommendations and compare them with single-seed content, hybrid, and collaborative-filtering baselines. They require the MovieLens CSV files in `data/`.
+
+```bash
+# Run focused profile recommender tests
+python -m unittest test_content_user_profile -v
+
+# Reproduce the Day 18 evaluation
+python evaluate_day18_user_profile.py
+```
+
+The Day 18 output CSV files contain the model comparison, per-user metrics, bootstrap summary, and seed-selection diagnostics.
+
+**Day 18 experiment note:** The reported comparison is based on one random split (random state 42). It is exploratory, does not establish generalization across splits, and does not justify production integration.
 
 ## 🎯 Project Goals
 
