@@ -10,3 +10,11 @@ __pycache__/
 
 # Dataset files
 data/*.csv
+
+# CineMatch AI - Local Database
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# Streamlit secrets - Never upload API credentials
+.streamlit/secrets.toml

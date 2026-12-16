@@ -4,6 +4,7 @@ import random
 
 import streamlit as st
 import recommender
+import collection_manager
 
 
 # --------------------------------------------------
@@ -54,7 +55,7 @@ p, label {
 
 
 /* --------------------------------------------------
-   PREMIUM GET RECOMMENDATIONS BUTTON
+   PREMIUM BUTTONS
 -------------------------------------------------- */
 
 .stButton > button {
@@ -317,16 +318,84 @@ genre_options = sorted(genre_counts.index.tolist())
 
 
 # --------------------------------------------------
+# COLLECTION HELPER FUNCTIONS
+# --------------------------------------------------
+
+def get_movie_record(movie_title):
+    """Return a MovieLens record for the collection database."""
+
+    matching_movies = movies.loc[movies["title"] == movie_title]
+
+    if matching_movies.empty:
+        return None
+
+    movie = matching_movies.iloc[0]
+
+    return {
+        "movie_id": int(movie["movieId"]),
+        "title": str(movie["title"]),
+        "genres": str(movie["genres"]),
+        "year": str(movie["year"])
+    }
+
+
+def save_movie_to_collection(movie_title, make_favorite=False):
+    """Save a movie and optionally mark it as a favourite."""
+
+    movie_record = get_movie_record(movie_title)
+
+    if movie_record is None:
+        return "not_found"
+
+    movie_id = movie_record["movie_id"]
+    existing_movie = collection_manager.get_movie(movie_id)
+
+    # Movie already exists in the database.
+    if existing_movie is not None:
+
+        if make_favorite:
+
+            if existing_movie["is_favorite"] == 1:
+                return "already_favorite"
+
+            collection_manager.set_favorite(movie_id, True)
+
+            return "favorite_added"
+
+        return "already_in_collection"
+
+    # Add a new movie.
+    added = collection_manager.add_movie(
+        movie_id,
+        movie_record["title"],
+        movie_record["genres"],
+        movie_record["year"]
+    )
+
+    if not added:
+        return "already_in_collection"
+
+    # Mark as favourite when requested.
+    if make_favorite:
+
+        collection_manager.set_favorite(movie_id, True)
+
+        return "favorite_added"
+
+    return "collection_added"
+
+
+# --------------------------------------------------
 # SURPRISE ME - RANDOM MOVIE SELECTION
 # --------------------------------------------------
 
-# Keep the selected movie in Streamlit session state.
 if "home_movie_select" not in st.session_state:
+
     st.session_state["home_movie_select"] = movie_titles[default_index]
 
 
 def select_random_movie():
-    """Select a random movie and clear stale recommendations."""
+    """Select a random movie and clear old recommendations."""
 
     st.session_state["home_movie_select"] = random.choice(movie_titles)
 
@@ -403,15 +472,11 @@ if selected_page == "🔎 Explore":
         "Search and discover movies from the CineMatch library."
     )
 
-    # Search movies by title
-
     search_query = st.text_input(
         "Search movie by title",
         placeholder="Enter a movie name...",
         key="explore_search"
     )
-
-    # Genre filter
 
     filter_col1, filter_col2 = st.columns(2)
 
@@ -422,8 +487,6 @@ if selected_page == "🔎 Explore":
             ["All Genres"] + genre_options,
             key="explore_genre"
         )
-
-    # Release year filter
 
     year_options = sorted(
         movies["year"].astype(str).dropna().unique().tolist()
@@ -442,11 +505,9 @@ if selected_page == "🔎 Explore":
             key="explore_year"
         )
 
-    # Apply selected filters
+    # Apply filters
 
     filtered_movies = movies.copy()
-
-    # Title search
 
     if search_query.strip():
 
@@ -459,8 +520,6 @@ if selected_page == "🔎 Explore":
             )
         ]
 
-    # Genre filter
-
     if selected_explore_genre != "All Genres":
 
         filtered_movies = filtered_movies[
@@ -471,15 +530,11 @@ if selected_page == "🔎 Explore":
             )
         ]
 
-    # Release year filter
-
     if selected_year != "All Years":
 
         filtered_movies = filtered_movies[
             filtered_movies["year"].astype(str) == selected_year
         ]
-
-    # Display filtered results
 
     st.markdown("---")
 
@@ -549,17 +604,205 @@ if selected_page == "🎭 Genres":
 
 
 # --------------------------------------------------
-# UPCOMING SECTIONS
+# FAVOURITES PAGE
 # --------------------------------------------------
 
-if selected_page in ["❤️ Favourites", "📚 My Collection"]:
+if selected_page == "❤️ Favourites":
 
-    st.title(selected_page)
+    st.title("❤️ My Favourite Movies")
 
-    st.info(
-        "This feature is planned for an upcoming development phase. "
-        "Your favourites and personal collection will be added later."
+    st.write("All the movies you have marked as favourites.")
+
+    try:
+
+        favorite_movies = collection_manager.get_favorites()
+
+    except Exception:
+
+        st.error("Unable to load your favourite movies.")
+
+        st.stop()
+
+    st.metric(
+        "Favourite Movies",
+        len(favorite_movies)
     )
+
+    if not favorite_movies:
+
+        st.info(
+            "Your favourites list is empty. "
+            "Go to Home and use the Add to Favourites button to save a movie."
+        )
+
+    else:
+
+        for movie in favorite_movies:
+
+            movie_id = movie["movie_id"]
+
+            safe_title = html.escape(movie["title"])
+            safe_genres = html.escape(movie["genres"] or "Unknown")
+            safe_year = html.escape(movie["year"] or "Unknown")
+
+            movie_col, unfavourite_col, remove_col = st.columns(
+                [0.54, 0.24, 0.22],
+                vertical_alignment="center"
+            )
+
+            with movie_col:
+
+                st.markdown(
+                    f"**🎬 {safe_title}**  \n"
+                    f"<span style='color:#8FAFC7;font-size:12px;'>"
+                    f"{safe_year} · {safe_genres}</span>",
+                    unsafe_allow_html=True
+                )
+
+            with unfavourite_col:
+
+                if st.button(
+                    "💔 Remove Favourite",
+                    key=f"unfavourite_{movie_id}",
+                    use_container_width=True
+                ):
+
+                    collection_manager.set_favorite(
+                        movie_id,
+                        False
+                    )
+
+                    st.rerun()
+
+            with remove_col:
+
+                if st.button(
+                    "🗑️ Remove",
+                    key=f"remove_favourite_movie_{movie_id}",
+                    use_container_width=True
+                ):
+
+                    collection_manager.remove_movie(movie_id)
+
+                    st.rerun()
+
+            st.divider()
+
+    st.stop()
+
+
+# --------------------------------------------------
+# MY COLLECTION PAGE
+# --------------------------------------------------
+
+if selected_page == "📚 My Collection":
+
+    st.title("📚 My Movie Collection")
+
+    st.write(
+        "Manage the movies you have saved to your collection."
+    )
+
+    try:
+
+        saved_movies = collection_manager.get_collection()
+
+    except Exception:
+
+        st.error("Unable to load your movie collection.")
+
+        st.stop()
+
+    favorite_count = sum(
+        movie["is_favorite"] == 1
+        for movie in saved_movies
+    )
+
+    metric_col1, metric_col2 = st.columns(2)
+
+    metric_col1.metric(
+        "Movies in Collection",
+        len(saved_movies)
+    )
+
+    metric_col2.metric(
+        "Favourite Movies",
+        favorite_count
+    )
+
+    if not saved_movies:
+
+        st.info(
+            "Your collection is empty. "
+            "Go to Home and add a movie to My Collection or Favourites."
+        )
+
+    else:
+
+        for movie in saved_movies:
+
+            movie_id = movie["movie_id"]
+
+            is_favorite = movie["is_favorite"] == 1
+
+            safe_title = html.escape(movie["title"])
+            safe_genres = html.escape(movie["genres"] or "Unknown")
+            safe_year = html.escape(movie["year"] or "Unknown")
+
+            movie_col, favorite_col, remove_col = st.columns(
+                [0.54, 0.24, 0.22],
+                vertical_alignment="center"
+            )
+
+            with movie_col:
+
+                favorite_label = (
+                    "❤️ Favourite"
+                    if is_favorite
+                    else "☆ In Collection"
+                )
+
+                st.markdown(
+                    f"**🎬 {safe_title}**  \n"
+                    f"<span style='color:#8FAFC7;font-size:12px;'>"
+                    f"{safe_year} · {safe_genres} · {favorite_label}</span>",
+                    unsafe_allow_html=True
+                )
+
+            with favorite_col:
+
+                button_label = (
+                    "💔 Unfavourite"
+                    if is_favorite
+                    else "❤️ Add Favourite"
+                )
+
+                if st.button(
+                    button_label,
+                    key=f"toggle_favourite_{movie_id}",
+                    use_container_width=True
+                ):
+
+                    collection_manager.set_favorite(
+                        movie_id,
+                        not is_favorite
+                    )
+
+                    st.rerun()
+
+            with remove_col:
+
+                if st.button(
+                    "🗑️ Remove",
+                    key=f"remove_collection_movie_{movie_id}",
+                    use_container_width=True
+                ):
+
+                    collection_manager.remove_movie(movie_id)
+
+                    st.rerun()
+
+            st.divider()
 
     st.stop()
 
@@ -571,8 +814,6 @@ if selected_page in ["❤️ Favourites", "📚 My Collection"]:
 header_col1, header_col2 = st.columns([0.75, 0.25])
 
 with header_col1:
-
-    # Small welcome label - clipping fix
 
     st.markdown(
         """
@@ -594,8 +835,6 @@ with header_col1:
         unsafe_allow_html=True
     )
 
-    # Main heading
-
     st.markdown(
         """
         <h1 style="
@@ -610,8 +849,6 @@ with header_col1:
         """,
         unsafe_allow_html=True
     )
-
-    # Description
 
     st.markdown(
         """
@@ -676,8 +913,6 @@ with main_col:
 
     with surprise_col:
 
-        # Align the button with the movie selector.
-
         st.markdown(
             "<div style='height: 29px;'></div>",
             unsafe_allow_html=True
@@ -688,6 +923,74 @@ with main_col:
             use_container_width=True,
             on_click=select_random_movie
         )
+
+    # --------------------------------------------------
+    # ADD TO FAVOURITES AND COLLECTION
+    # --------------------------------------------------
+
+    action_col1, action_col2 = st.columns(2)
+
+    with action_col1:
+
+        if st.button(
+            "❤️ Add to Favourites",
+            key="add_selected_to_favourites",
+            use_container_width=True
+        ):
+
+            result = save_movie_to_collection(
+                selected_movie,
+                make_favorite=True
+            )
+
+            if result == "favorite_added":
+
+                st.success(
+                    "Movie added to your Favourites and My Collection!"
+                )
+
+            elif result == "already_favorite":
+
+                st.info(
+                    "This movie is already in your Favourites."
+                )
+
+            else:
+
+                st.error(
+                    "Unable to add this movie to Favourites."
+                )
+
+    with action_col2:
+
+        if st.button(
+            "➕ Add to My Collection",
+            key="add_selected_to_collection",
+            use_container_width=True
+        ):
+
+            result = save_movie_to_collection(
+                selected_movie,
+                make_favorite=False
+            )
+
+            if result == "collection_added":
+
+                st.success(
+                    "Movie added to My Collection!"
+                )
+
+            elif result == "already_in_collection":
+
+                st.info(
+                    "This movie is already in My Collection."
+                )
+
+            else:
+
+                st.error(
+                    "Unable to add this movie to My Collection."
+                )
 
     safe_selected_movie = html.escape(selected_movie)
 
