@@ -1,33 +1,271 @@
 
-# Import required libraries
+import html
+
 import streamlit as st
 import recommender
 
-# Configure the page
+
+# --------------------------------------------------
+# PAGE CONFIGURATION
+# --------------------------------------------------
+
 st.set_page_config(
     page_title="CineMatch AI",
     page_icon="🎬",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
 
-# Load and cache the recommendation system
+# --------------------------------------------------
+# CUSTOM CSS
+# --------------------------------------------------
+
+st.markdown("""
+<style>
+
+[data-testid="stAppViewContainer"] {
+    background-color: #07111F;
+}
+
+[data-testid="stHeader"] {
+    background-color: rgba(7, 17, 31, 0.9);
+}
+
+[data-testid="stSidebar"] {
+    background-color: #0B1726;
+    border-right: 1px solid #1B3045;
+}
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    max-width: 1500px;
+}
+
+h1, h2, h3 {
+    color: #E5F3FF;
+}
+
+p, label {
+    color: #AFC4D8;
+}
+
+
+/* --------------------------------------------------
+   PREMIUM GET RECOMMENDATIONS BUTTON
+-------------------------------------------------- */
+
+.stButton > button {
+    background: linear-gradient(90deg, #0891B2, #22D3EE) !important;
+    color: #041521 !important;
+    border: 1px solid #22D3EE !important;
+    border-radius: 10px;
+    font-weight: 800 !important;
+    min-height: 46px;
+    transition: all 0.2s ease;
+    opacity: 1 !important;
+    box-shadow: 0 4px 15px rgba(34, 211, 238, 0.15);
+}
+
+.stButton > button p {
+    color: #041521 !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+}
+
+.stButton > button:hover {
+    background: linear-gradient(90deg, #22D3EE, #67E8F9) !important;
+    border: 1px solid #67E8F9 !important;
+    color: #041521 !important;
+    box-shadow: 0 5px 20px rgba(34, 211, 238, 0.3);
+    transform: translateY(-1px);
+}
+
+.stButton > button:disabled {
+    opacity: 1 !important;
+    color: #041521 !important;
+}
+
+
+/* --------------------------------------------------
+   SELECT BOX
+-------------------------------------------------- */
+
+div[data-baseweb="select"] > div {
+    background-color: #0D1B2A;
+    border-color: #29445D;
+    border-radius: 9px;
+}
+
+
+/* --------------------------------------------------
+   HERO BANNER
+-------------------------------------------------- */
+
+.hero-card {
+    padding: 35px;
+    min-height: 230px;
+    border-radius: 18px;
+    background:
+        radial-gradient(circle at 85% 20%, #155E75 0%, transparent 35%),
+        linear-gradient(120deg, #10243A, #0D1B2A 65%, #12344A);
+    border: 1px solid #24516A;
+    margin-top: 15px;
+    margin-bottom: 25px;
+}
+
+.hero-label {
+    color: #67E8F9;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.hero-title {
+    color: #F0F9FF;
+    font-size: 34px;
+    font-weight: 800;
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+.hero-description {
+    color: #B8CDDE;
+    font-size: 15px;
+    max-width: 600px;
+}
+
+.hero-tag {
+    display: inline-block;
+    color: #67E8F9;
+    background-color: #16445A;
+    padding: 7px 13px;
+    border-radius: 20px;
+    margin-top: 12px;
+    margin-right: 7px;
+    font-size: 12px;
+}
+
+
+/* --------------------------------------------------
+   SECTION HEADINGS
+-------------------------------------------------- */
+
+.section-heading {
+    color: #E5F3FF;
+    font-size: 21px;
+    font-weight: 750;
+    margin-top: 20px;
+    margin-bottom: 12px;
+}
+
+
+/* --------------------------------------------------
+   MOVIE RECOMMENDATION CARDS
+-------------------------------------------------- */
+
+.movie-card {
+    background: #0D1B2A;
+    border: 1px solid #1D344A;
+    border-radius: 13px;
+    padding: 12px;
+    min-height: 205px;
+    transition: 0.2s ease;
+}
+
+.poster-art {
+    height: 105px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.art-0 {
+    background: linear-gradient(135deg, #164E63, #0E7490);
+}
+
+.art-1 {
+    background: linear-gradient(135deg, #312E81, #6D28D9);
+}
+
+.art-2 {
+    background: linear-gradient(135deg, #713F12, #B45309);
+}
+
+.art-3 {
+    background: linear-gradient(135deg, #14532D, #15803D);
+}
+
+.art-4 {
+    background: linear-gradient(135deg, #831843, #BE185D);
+}
+
+.movie-title {
+    color: #E5F3FF;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    min-height: 38px;
+}
+
+.movie-score {
+    color: #67E8F9;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+
+/* --------------------------------------------------
+   CATEGORY PANELS
+-------------------------------------------------- */
+
+.side-panel {
+    background: #0D1B2A;
+    border: 1px solid #1D344A;
+    border-radius: 15px;
+    padding: 18px;
+}
+
+.category-item {
+    padding: 10px 12px;
+    background: #13263A;
+    border-radius: 8px;
+    color: #D8EAF7;
+    margin-top: 9px;
+    font-size: 13px;
+}
+
+.small-note {
+    color: #7F9DB5;
+    font-size: 12px;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# --------------------------------------------------
+# LOAD RECOMMENDATION SYSTEM
+# --------------------------------------------------
+
 @st.cache_resource
 def load_recommendation_system():
 
-    # Load preprocessed movie data
     movies = recommender.load_movies()
 
-    # Build TF-IDF model
     tfidf, tfidf_matrix = recommender.build_model(movies)
 
     return movies, tfidf, tfidf_matrix
 
 
-# Load recommendation resources with error handling
 try:
 
-    with st.spinner("Loading movie recommendation system..."):
+    with st.spinner("Loading CineMatch AI..."):
+
         movies, tfidf, tfidf_matrix = load_recommendation_system()
 
 except FileNotFoundError:
@@ -36,6 +274,7 @@ except FileNotFoundError:
         "Movie dataset not found! "
         "Please download movies.csv into the data folder."
     )
+
     st.stop()
 
 except Exception:
@@ -44,107 +283,468 @@ except Exception:
         "Unable to load the recommendation system. "
         "Please check the dataset and application setup."
     )
+
     st.stop()
 
 
-# Display application heading
-st.title("🎬 CineMatch AI")
+# --------------------------------------------------
+# PREPARE MOVIE AND GENRE DATA
+# --------------------------------------------------
 
-st.subheader("Discover. Match. Watch.")
-
-st.write(
-    "Find movies similar to your favorite movies "
-    "using Machine Learning."
-)
-
-
-# Display successful model loading
-st.success("Movie recommendation system loaded successfully!")
-
-st.info(f"Total movies available: {len(movies):,}")
-
-
-# Movie selection section
-st.header("🍿 Find Similar Movies")
-
-
-# Sort movie titles alphabetically
 movie_titles = sorted(movies["title"].tolist())
 
-# Find the default movie index
-default_index = movie_titles.index("Toy Story (1995)")
+default_index = (
+    movie_titles.index("Toy Story (1995)")
+    if "Toy Story (1995)" in movie_titles
+    else 0
+)
+
+genre_counts = (
+    movies["genres"]
+    .dropna()
+    .str.split("|")
+    .explode()
+    .value_counts()
+)
+
+genre_counts = genre_counts.drop(
+    labels=["(no genres listed)", "Unknown"],
+    errors="ignore"
+)
+
+genre_options = sorted(genre_counts.index.tolist())
 
 
-# Create movie selection dropdown
-selected_movie = st.selectbox(
-    "Select your favorite movie:",
-    movie_titles,
-    index=default_index
+# --------------------------------------------------
+# SIDEBAR NAVIGATION
+# --------------------------------------------------
+
+with st.sidebar:
+
+    st.markdown(
+        """
+        <div style="padding: 12px 0 25px 0;">
+            <div style="font-size: 27px; font-weight: 800; color: #67E8F9;">
+                🎬 CineMatch
+            </div>
+            <div style="font-size: 12px; color: #829DB5;">
+                YOUR PERSONAL MOVIE DISCOVERY HUB
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.markdown("##### MAIN MENU")
+
+    selected_page = st.radio(
+        "Navigation",
+        [
+            "🏠 Home",
+            "🔎 Explore",
+            "❤️ Favourites",
+            "🎭 Genres",
+            "📚 My Collection"
+        ],
+        label_visibility="collapsed"
+    )
+
+    st.markdown("---")
+
+    st.markdown(
+        """
+        <div style="background-color: #13263A; padding: 15px;
+                    border-radius: 12px;">
+            <div style="color: #67E8F9; font-weight: 700;">
+                ✨ CineMatch AI
+            </div>
+            <div style="font-size: 12px; color: #AFC4D8; margin-top: 7px;">
+                Discover movies that match your taste.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        "<p class='small-note'>Built with Python & Machine Learning</p>",
+        unsafe_allow_html=True
+    )
+
+
+# --------------------------------------------------
+# GENRES PAGE
+# --------------------------------------------------
+
+if selected_page == "🎭 Genres":
+
+    st.title("🎭 Explore Movie Genres")
+
+    st.write("Discover movies from different genres.")
+
+    selected_genre = st.selectbox(
+        "Choose a genre",
+        genre_options
+    )
+
+    genre_movies = movies[
+        movies["genres"].str.contains(
+            selected_genre,
+            regex=False,
+            na=False
+        )
+    ]
+
+    st.metric("Movies in this genre", len(genre_movies))
+
+    st.dataframe(
+        genre_movies[["title", "genres"]].head(100),
+        width="stretch",
+        hide_index=True
+    )
+
+    st.stop()
+
+
+# --------------------------------------------------
+# UPCOMING SECTIONS
+# --------------------------------------------------
+
+if selected_page in ["❤️ Favourites", "📚 My Collection"]:
+
+    st.title(selected_page)
+
+    st.info(
+        "This feature is planned for an upcoming development phase. "
+        "Your favourites and personal collection will be added later."
+    )
+
+    st.stop()
+
+
+# --------------------------------------------------
+# MAIN DASHBOARD HEADER
+# --------------------------------------------------
+
+header_col1, header_col2 = st.columns([0.75, 0.25])
+
+with header_col1:
+
+    # Small welcome label - clipping fix
+
+    st.markdown(
+        """
+        <div style="
+            color: #67E8F9;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            line-height: 1.8;
+            min-height: 28px;
+            padding: 5px 0 8px 0;
+            margin: 0;
+            display: block;
+            overflow: visible;
+        ">
+            WELCOME TO CINEMATCH AI
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    # Main heading
+
+    st.markdown(
+        """
+        <h1 style="
+            color: #E5F3FF;
+            font-size: 42px;
+            line-height: 1.3;
+            margin: 0 0 12px 0;
+            padding: 0;
+        ">
+            Discover your next favourite.
+        </h1>
+        """,
+        unsafe_allow_html=True
+    )
+
+    # Description
+
+    st.markdown(
+        """
+        <p style="
+            color: #9DB5CA;
+            font-size: 16px;
+            line-height: 1.6;
+            margin: 0;
+        ">
+            Find movies that match your taste using Machine Learning.
+        </p>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+with header_col2:
+
+    st.markdown(
+        """
+        <div style="text-align: right; padding-top: 20px;
+                    color: #67E8F9; font-weight: 700;">
+            ✨ AI MOVIE DISCOVERY
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+# --------------------------------------------------
+# MAIN CONTENT AND CATEGORY PANEL
+# --------------------------------------------------
+
+main_col, category_col = st.columns(
+    [0.73, 0.27],
+    gap="large"
 )
 
 
-# Display selected movie
-st.write("Selected Movie:", selected_movie)
+# ==================================================
+# MAIN COLUMN
+# ==================================================
 
+with main_col:
 
-# Recommendation button
-if st.button("✨ Get Recommendations"):
+    st.markdown(
+        "<div class='section-heading'>🔎 Find Your Movie</div>",
+        unsafe_allow_html=True
+    )
 
-    try:
+    selected_movie = st.selectbox(
+        "Search or select a movie",
+        movie_titles,
+        index=default_index
+    )
 
-        # Generate movie recommendations
-        recommendations = recommender.recommend_movies(
-            selected_movie,
-            movies,
-            tfidf_matrix,
-            top_n=5
+    safe_selected_movie = html.escape(selected_movie)
+
+    # Featured movie banner
+
+    st.markdown(
+        f"""
+        <div class="hero-card">
+            <div class="hero-label">YOUR MOVIE DISCOVERY STARTS HERE</div>
+            <div class="hero-title">Discover. Match. Watch.</div>
+            <div class="hero-description">
+                Start with a movie you love and let CineMatch AI
+                discover films with similar content.
+            </div>
+            <div class="hero-tag">✦ Machine Learning</div>
+            <div class="hero-tag">✦ Smart Recommendations</div>
+            <div class="hero-tag">✦ Content-Based Filtering</div>
+            <p style="color: #AFC4D8; margin-top: 18px; font-size: 13px;">
+                Selected movie: <strong>{safe_selected_movie}</strong>
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    # Recommendation section
+
+    st.markdown(
+        "<div class='section-heading'>🍿 Find Similar Movies</div>",
+        unsafe_allow_html=True
+    )
+
+    st.write(
+        "Get five movie recommendations based on your selected movie."
+    )
+
+    if st.button(
+        "✨ Get Recommendations",
+        use_container_width=True
+    ):
+
+        try:
+
+            with st.spinner("Finding movies you may love..."):
+
+                recommendations = recommender.recommend_movies(
+                    selected_movie,
+                    movies,
+                    tfidf_matrix,
+                    top_n=5
+                )
+
+            if recommendations is None or recommendations.empty:
+
+                st.warning(
+                    "No recommendations found. Please select another movie."
+                )
+
+            else:
+
+                st.session_state["last_recommendations"] = recommendations
+
+                st.session_state["last_recommended_movie"] = selected_movie
+
+        except Exception:
+
+            st.error(
+                "Unable to generate recommendations. Please try again."
+            )
+
+    # Display recommendation cards
+
+    if "last_recommendations" in st.session_state:
+
+        recommendations = st.session_state["last_recommendations"]
+
+        recommended_movie = st.session_state["last_recommended_movie"]
+
+        st.markdown(
+            f"### 🎬 Recommended for {html.escape(recommended_movie)}"
         )
 
-        # Handle empty recommendation results
-        if recommendations is None or recommendations.empty:
+        card_columns = st.columns(5)
 
-            st.warning(
-                "No recommendations found. "
-                "Please select another movie."
-            )
+        for index, (_, row) in enumerate(recommendations.iterrows()):
 
-        else:
+            safe_title = html.escape(str(row["title"]))
 
-            st.subheader("🎬 Your Recommended Movies")
+            score = float(row["similarity_score"])
 
-            # Rename columns for better presentation
-            display_recommendations = recommendations.rename(
-                columns={
-                    "title": "Movie Title",
-                    "similarity_score": "Similarity Score"
-                }
-            )
+            art_class = f"art-{index}"
 
-            # Display formatted recommendation table
-            st.dataframe(
-                display_recommendations,
-                width="stretch",
-                hide_index=True,
-                column_config={
-                    "Movie Title": st.column_config.TextColumn(
-                        "Movie Title"
-                    ),
-                    "Similarity Score": st.column_config.NumberColumn(
-                        "Similarity Score",
-                        format="%.4f"
-                    )
-                }
-            )
+            with card_columns[index]:
 
-            # Display information about similarity scores
-            st.caption(
-                "Similarity scores represent content similarity, "
-                "not movie ratings."
-            )
+                st.markdown(
+                    f"""
+                    <div class="movie-card">
+                        <div class="poster-art {art_class}">
+                            🎬
+                        </div>
+                        <div class="movie-title">
+                            {safe_title}
+                        </div>
+                        <div class="movie-score">
+                            Match: {score:.2%}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
 
-    except Exception:
-
-        st.error(
-            "Unable to generate recommendations. "
-            "Please try again."
+        st.caption(
+            "Match percentages represent content similarity, "
+            "not movie ratings or guaranteed personal preferences."
         )
+
+    else:
+
+        st.info(
+            "Select a movie and click Get Recommendations "
+            "to discover similar movies."
+        )
+
+
+# ==================================================
+# RIGHT CATEGORY PANEL
+# ==================================================
+
+with category_col:
+
+    st.markdown(
+        """
+        <div class="side-panel">
+            <h3 style="margin-top: 0;">🎭 Categories</h3>
+            <p style="font-size: 12px; color: #8FAFC7;">
+                Explore movies by genre.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    selected_category = st.selectbox(
+        "Browse genres",
+        genre_options,
+        label_visibility="collapsed"
+    )
+
+    category_movies = movies[
+        movies["genres"].str.contains(
+            selected_category,
+            regex=False,
+            na=False
+        )
+    ]
+
+    st.markdown(
+        f"""
+        <div class="side-panel" style="margin-top: 10px;">
+            <div style="font-size: 13px; color: #67E8F9;">
+                SELECTED GENRE
+            </div>
+            <h3>{html.escape(selected_category)}</h3>
+            <div style="font-size: 13px; color: #AFC4D8;">
+                {len(category_movies):,} movies available
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.markdown("#### Explore this Genre")
+
+    for _, movie in category_movies.head(5).iterrows():
+
+        safe_title = html.escape(str(movie["title"]))
+
+        st.markdown(
+            f"""
+            <div class="category-item">
+                🎞️ {safe_title}
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    st.markdown("---")
+
+    st.markdown(
+        f"""
+        <div class="side-panel">
+            <div style="color: #67E8F9; font-weight: 700;">
+                📊 CineMatch Library
+            </div>
+            <h2 style="margin-bottom: 0;">
+                {len(movies):,}
+            </h2>
+            <div style="font-size: 12px; color: #AFC4D8;">
+                Movies available
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+# --------------------------------------------------
+# FOOTER
+# --------------------------------------------------
+
+st.markdown("---")
+
+st.markdown(
+    """
+    <div style="text-align: center; color: #7894AA;
+                font-size: 12px; padding: 10px;">
+        🎬 CineMatch AI | Discover. Match. Watch.
+        <br>
+        Built with Python, Streamlit and Machine Learning.
+    </div>
+    """,
+    unsafe_allow_html=True
+)
