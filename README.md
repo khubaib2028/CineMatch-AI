@@ -13,7 +13,7 @@ The project is being developed step by step, from data exploration and preproces
 
 The goal of CineMatch AI is to help users discover movies through content-based and personalized recommendations.
 
-Its content-based recommendation engine uses **TF-IDF Vectorization** and **Cosine Similarity** to identify movies with similar titles and genres. It also includes **User-Based Collaborative Filtering**, which uses rating patterns from similar MovieLens users to estimate a user's preferences.
+Its content-based recommendation engine uses **TF-IDF Vectorization** and **Cosine Similarity** to identify movies with similar titles and genres. It also includes **User-Based Collaborative Filtering**, which uses rating patterns from similar MovieLens users to estimate a user's preferences, and a **Hybrid Recommendation System** that combines content similarity with collaborative predictions using adjustable weights.
 
 The project focuses on the complete machine learning workflow, from raw data processing and feature engineering to recommendation modelling, evaluation, application development, testing, and deployment.
 
@@ -52,11 +52,15 @@ CineMatch-AI/
 ├── app.py
 ├── recommender.py
 ├── collaborative_recommender.py
+├── hybrid_recommender.py
 ├── movie_insights.py
 ├── collection_manager.py
 ├── evaluate_collaborative.py
+├── evaluate_hybrid.py
+├── hybrid_evaluation_results.csv
 ├── test_recommender.py
 ├── test_collaborative.py
+├── test_hybrid.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
@@ -321,6 +325,29 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Integrated a new **For You** page into the Streamlit dashboard with MovieLens User ID selection, similar-user count, minimum support, recommendation count, predicted ratings, and supporting-user counts.
 - Tested personalized recommendations for User 1 and User 2 and verified that the generated recommendation lists differ according to their rating histories.
 
+### Day 14 – Hybrid Recommendation System
+
+- Implemented a hybrid recommendation engine combining content-based filtering and user-based collaborative filtering.
+- Created the reusable `hybrid_recommender.py` module.
+- Combined TF-IDF cosine similarity with normalized collaborative predicted ratings.
+- Implemented configurable content and collaborative weights using a weighted hybrid score.
+- Used a 0–1 normalized collaborative score derived from the predicted rating range of 0.5–5.0.
+- Added candidate matching, duplicate handling, exclusion of the selected movie, and exclusion of movies already rated by the target user.
+- Created `test_hybrid.py` with **19 automated test cases** covering score calculations, score ranges, ranking order, duplicate handling, rated-movie exclusion, weight boundaries, and input validation.
+- Created `evaluate_hybrid.py` to compare five content/collaborative weight combinations using a per-user 80:20 train-test split.
+- Evaluated **600 eligible users** using Precision@10, Recall@10, NDCG@10, and user coverage, with ratings of 4.0 or higher treated as relevant.
+- Saved the evaluation results to `hybrid_evaluation_results.csv`.
+- The tested collaborative-only combination (0% content / 100% collaborative) achieved the highest NDCG@10 of **0.1975** and Precision@10 of **0.1548**.
+- The 25% content / 75% collaborative combination achieved the highest Recall@10 among the tested combinations at **0.1351**, with NDCG@10 of **0.1971**.
+- Selected **25% content / 75% collaborative** as the initial configurable Hybrid page default, while retaining collaborative-only as the best NDCG@10 result in this experiment.
+- Integrated a new **Hybrid** page into the Streamlit dashboard with movie selection, MovieLens User ID, adjustable content weight, minimum support, similar-user count, and recommendation count.
+- Displayed content similarity, predicted rating, collaborative score, similar-user support, and final hybrid score in the results table.
+- Verified the Hybrid page locally using `Toy Story (1995)` and MovieLens User 1; successfully generated 10 recommendations.
+- Re-ran the content-based, collaborative, and hybrid test suites after integration: **50/50 automated tests passed**.
+
+**Evaluation note:** The evaluation currently ranks the intersection of content-based and collaborative candidate lists. Therefore, the 100% content-weight setting is not a standalone content-only benchmark. The results should be interpreted within this candidate-generation setup, and the small NDCG@10 difference between collaborative-only and 25%/75% should not be treated as proof that the hybrid model is statistically better.
+
+
 ## 🔜 Upcoming Development
 
 ### TMDb API Integration
@@ -333,7 +360,7 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 
 ### Future Development
 
-- Explore hybrid recommendations that combine content-based and collaborative filtering.
+- Improve recommendation evaluation with broader candidate generation and additional offline ranking experiments.
 - Improve application performance and user experience.
 - Implement final testing and deployment.
 - Explore user authentication and individual collection management for deployment.
@@ -409,6 +436,18 @@ To evaluate collaborative filtering performance:
 python evaluate_collaborative.py
 ```
 
+To evaluate hybrid recommendation weights:
+
+```bash
+python evaluate_hybrid.py
+```
+
+To run all recommendation test suites:
+
+```bash
+python -m unittest test_recommender.py test_collaborative.py test_hybrid.py -v
+```
+
 ## 🎯 Project Goals
 
 - Build an end-to-end movie recommendation system.
@@ -422,7 +461,8 @@ python evaluate_collaborative.py
 - Develop favourites and watchlist management.
 - Explain content-based recommendations using shared genres and TF-IDF text features.
 - Generate personalized recommendations using user-based collaborative filtering.
-- Evaluate recommendation accuracy using MAE, RMSE, and prediction coverage.
+- Combine content-based and collaborative signals using a weighted hybrid recommendation model.
+- Evaluate prediction accuracy and ranking quality using MAE, RMSE, Precision@K, Recall@K, NDCG@K, and coverage.
 - Integrate movie metadata and artwork from an approved source.
 - Build a personalized movie discovery experience.
 - Deploy the project and make it accessible online.

@@ -9,6 +9,7 @@ import recommender
 import collection_manager
 import movie_insights
 import collaborative_recommender
+import hybrid_recommender
 
 
 # --------------------------------------------------
@@ -450,6 +451,7 @@ with st.sidebar:
         [
             "🏠 Home",
             "✨ For You",
+            "🧠 Hybrid",
             "🔎 Explore",
             "❤️ Favourites",
             "🎭 Genres",
@@ -664,6 +666,325 @@ if selected_page == "✨ For You":
     else:
         st.info(
             "Choose a MovieLens user and click Generate Personalized Recommendations."
+        )
+
+    st.stop()
+
+
+# --------------------------------------------------
+# DAY 14 - HYBRID RECOMMENDATIONS PAGE
+# --------------------------------------------------
+
+if selected_page == "🧠 Hybrid":
+
+    st.title("🧠 Hybrid Movie Recommendations")
+
+    st.write(
+        "Combine movie-content similarity with personalized ratings "
+        "from similar MovieLens users."
+    )
+
+    try:
+        with st.spinner("Loading collaborative recommendation data..."):
+            rating_matrix, user_means, user_similarity = (
+                load_collaborative_system()
+            )
+
+    except FileNotFoundError:
+        st.error(
+            "Ratings dataset not found. Please place ratings.csv "
+            "inside the data folder."
+        )
+        st.stop()
+
+    except Exception as error:
+        st.error(
+            f"Unable to load collaborative recommendation data: {error}"
+        )
+        st.stop()
+
+    hybrid_user_options = [
+        int(user_id) for user_id in rating_matrix.index
+    ]
+
+    st.markdown("### Configure your recommendations")
+
+    hybrid_col1, hybrid_col2 = st.columns(2)
+
+    with hybrid_col1:
+
+        hybrid_selected_movie = st.selectbox(
+            "Choose a movie you like",
+            movie_titles,
+            index=default_index,
+            key="hybrid_selected_movie"
+        )
+
+        hybrid_selected_user = st.selectbox(
+            "Select MovieLens User ID",
+            hybrid_user_options,
+            index=0,
+            format_func=lambda user_id: f"User {user_id}",
+            key="hybrid_selected_user"
+        )
+
+        hybrid_top_n = st.selectbox(
+            "Number of recommendations",
+            [5, 10, 15, 20],
+            index=1,
+            key="hybrid_top_n"
+        )
+
+    with hybrid_col2:
+
+        hybrid_content_weight = st.slider(
+            "Content-Based Weight",
+            min_value=0.0,
+            max_value=1.0,
+            value=0.25,
+            step=0.05,
+            help=(
+                "The remaining weight is assigned to Collaborative Filtering. "
+                "For example, 0.25 means 25% content and 75% collaborative."
+            ),
+            key="hybrid_content_weight"
+        )
+
+        hybrid_min_support = st.slider(
+            "Minimum similar users who rated a movie",
+            min_value=2,
+            max_value=10,
+            value=5,
+            step=1,
+            key="hybrid_min_support"
+        )
+
+        hybrid_neighbor_count = st.slider(
+            "Number of similar users to consider",
+            min_value=5,
+            max_value=50,
+            value=20,
+            step=5,
+            key="hybrid_neighbor_count"
+        )
+
+    hybrid_collaborative_weight = 1.0 - hybrid_content_weight
+
+    weight_col1, weight_col2 = st.columns(2)
+
+    weight_col1.metric(
+        "Content-Based Weight",
+        f"{hybrid_content_weight:.0%}"
+    )
+
+    weight_col2.metric(
+        "Collaborative Weight",
+        f"{hybrid_collaborative_weight:.0%}"
+    )
+
+    st.caption(
+        "The initial 25% content / 75% collaborative setting is based on "
+        "the current MovieLens evaluation experiment. You can adjust it "
+        "to compare different recommendation mixes."
+    )
+
+    hybrid_user_rating_count = int(
+        rating_matrix.loc[hybrid_selected_user].count()
+    )
+
+    hybrid_user_average = float(
+        user_means.loc[hybrid_selected_user]
+    )
+
+    info_col1, info_col2 = st.columns(2)
+
+    info_col1.metric(
+        "Movies Rated by User",
+        hybrid_user_rating_count
+    )
+
+    info_col2.metric(
+        "User Average Rating",
+        f"{hybrid_user_average:.2f} / 5"
+    )
+
+    st.caption(
+        "Hybrid scores combine content similarity and normalized "
+        "collaborative predicted ratings. Predicted ratings are estimates."
+    )
+
+    if st.button(
+        "🧠 Generate Hybrid Recommendations",
+        use_container_width=True,
+        key="generate_hybrid_recommendations"
+    ):
+
+        try:
+            with st.spinner(
+                "Combining content and collaborative recommendations..."
+            ):
+                hybrid_results = hybrid_recommender.recommend_hybrid(
+                    selected_movie=hybrid_selected_movie,
+                    user_id=int(hybrid_selected_user),
+                    movies=movies,
+                    tfidf_matrix=tfidf_matrix,
+                    rating_matrix=rating_matrix,
+                    user_means=user_means,
+                    user_similarity=user_similarity,
+                    top_n=int(hybrid_top_n),
+                    min_support=int(hybrid_min_support),
+                    neighbor_count=int(hybrid_neighbor_count),
+                    regularization=1.0,
+                    content_weight=float(hybrid_content_weight)
+                )
+
+            st.session_state["hybrid_recommendations"] = hybrid_results
+            st.session_state["hybrid_recommendation_settings"] = {
+                "movie": hybrid_selected_movie,
+                "user_id": int(hybrid_selected_user),
+                "content_weight": float(hybrid_content_weight),
+                "top_n": int(hybrid_top_n),
+                "min_support": int(hybrid_min_support),
+                "neighbor_count": int(hybrid_neighbor_count)
+            }
+
+        except Exception as error:
+            st.error(
+                f"Unable to generate hybrid recommendations: {error}"
+            )
+
+    current_hybrid_settings = {
+        "movie": hybrid_selected_movie,
+        "user_id": int(hybrid_selected_user),
+        "content_weight": float(hybrid_content_weight),
+        "top_n": int(hybrid_top_n),
+        "min_support": int(hybrid_min_support),
+        "neighbor_count": int(hybrid_neighbor_count)
+    }
+
+    saved_hybrid_settings = st.session_state.get(
+        "hybrid_recommendation_settings"
+    )
+
+    if (
+        "hybrid_recommendations" in st.session_state
+        and saved_hybrid_settings == current_hybrid_settings
+    ):
+
+        hybrid_results = st.session_state["hybrid_recommendations"]
+
+        st.markdown("---")
+        st.subheader(
+            f"🎬 Hybrid Recommendations for {hybrid_selected_movie}"
+        )
+
+        if hybrid_results is None or hybrid_results.empty:
+
+            st.warning(
+                "No hybrid recommendations were found with these settings. "
+                "Try lowering minimum support or increasing the number "
+                "of similar users."
+            )
+
+        else:
+
+            required_columns = [
+                "title",
+                "content_similarity",
+                "predicted_rating",
+                "collaborative_score",
+                "similar_users_rated",
+                "hybrid_score"
+            ]
+
+            missing_columns = [
+                column for column in required_columns
+                if column not in hybrid_results.columns
+            ]
+
+            if missing_columns:
+
+                st.error(
+                    "The hybrid recommender returned an unexpected "
+                    f"result format. Missing columns: {missing_columns}"
+                )
+
+            else:
+
+                display_hybrid_results = hybrid_results[
+                    required_columns
+                ].copy()
+
+                display_hybrid_results = display_hybrid_results.rename(
+                    columns={
+                        "title": "Movie",
+                        "content_similarity": "Content Similarity",
+                        "predicted_rating": "Predicted Rating",
+                        "collaborative_score": "Collaborative Score",
+                        "similar_users_rated": "Similar Users Who Rated It",
+                        "hybrid_score": "Hybrid Score"
+                    }
+                )
+
+                for column in [
+                    "Content Similarity",
+                    "Collaborative Score",
+                    "Hybrid Score"
+                ]:
+                    display_hybrid_results[column] = (
+                        display_hybrid_results[column].round(4)
+                    )
+
+                display_hybrid_results["Predicted Rating"] = (
+                    display_hybrid_results["Predicted Rating"].round(3)
+                )
+
+                st.dataframe(
+                    display_hybrid_results,
+                    width="stretch",
+                    hide_index=True
+                )
+
+                best_hybrid_score = float(
+                    hybrid_results["hybrid_score"].max()
+                )
+
+                metric_col1, metric_col2, metric_col3 = st.columns(3)
+
+                metric_col1.metric(
+                    "Recommendations",
+                    len(hybrid_results)
+                )
+
+                metric_col2.metric(
+                    "Top Hybrid Score",
+                    f"{best_hybrid_score:.4f}"
+                )
+
+                metric_col3.metric(
+                    "Content / Collaborative",
+                    f"{hybrid_content_weight:.0%} / "
+                    f"{hybrid_collaborative_weight:.0%}"
+                )
+
+                st.caption(
+                    "Hybrid Score is a weighted ranking score, not a movie "
+                    "rating or a probability that you will like the movie. "
+                    "Predicted Rating is an estimate from Collaborative Filtering."
+                )
+
+    elif "hybrid_recommendations" not in st.session_state:
+
+        st.info(
+            "Choose a movie and a MovieLens user, adjust the weights if "
+            "needed, then click Generate Hybrid Recommendations."
+        )
+
+    else:
+
+        st.info(
+            "Your settings have changed. Click Generate Hybrid "
+            "Recommendations to refresh the results."
         )
 
     st.stop()
