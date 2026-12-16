@@ -2,18 +2,16 @@
 import math
 import numpy as np
 import pandas as pd
+
 from sklearn.model_selection import train_test_split
 
-from recommender import load_movies, build_model, recommend_movies
-from collaborative_recommender import (
-    build_collaborative_model,
-    recommend_for_user
-)
+import recommender
+import collaborative_recommender
 
 
-# ==========================================
+# ==================================================
 # CONFIGURATION
-# ==========================================
+# ==================================================
 
 TEST_SIZE = 0.20
 RANDOM_STATE = 42
@@ -25,19 +23,23 @@ MIN_SUPPORT = 5
 NEIGHBOR_COUNT = 20
 REGULARIZATION = 1.0
 
-CONTENT_WEIGHTS = [0.0, 0.25, 0.50, 0.75, 1.0]
+# Hybrid combinations to compare
+CONTENT_WEIGHTS = [0.25, 0.50, 0.75]
+
+OUTPUT_FILE = "day15_model_comparison.csv"
 
 
-# ==========================================
-# STEP 1: SPLIT RATINGS PER USER
-# ==========================================
+# ==================================================
+# STEP 1: PER-USER TRAIN/TEST SPLIT
+# ==================================================
 
 def split_ratings_per_user(ratings):
+    """Create a deterministic train/test split for each user."""
 
     train_parts = []
     test_parts = []
 
-    for user_id, user_data in ratings.groupby("userId"):
+    for _, user_data in ratings.groupby("userId", sort=True):
 
         if len(user_data) < 2:
             continue
@@ -50,6 +52,11 @@ def split_ratings_per_user(ratings):
 
         train_parts.append(user_train)
         test_parts.append(user_test)
+
+    if not train_parts or not test_parts:
+        raise ValueError(
+            "Not enough rating data to create a train/test split."
+        )
 
     train_ratings = pd.concat(
         train_parts,
@@ -64,47 +71,57 @@ def split_ratings_per_user(ratings):
     return train_ratings, test_ratings
 
 
-# ==========================================
+# ==================================================
 # STEP 2: RANKING METRICS
-# ==========================================
+# ==================================================
 
-def precision_at_k(recommended_ids, relevant_ids, k):
+def precision_at_k(recommended_ids, relevant_ids, k=TOP_K):
 
-    recommended_ids = recommended_ids[:k]
+    if k <= 0:
+        raise ValueError("k must be a positive integer.")
+
+    selected = recommended_ids[:k]
 
     hits = sum(
         movie_id in relevant_ids
-        for movie_id in recommended_ids
+        for movie_id in selected
     )
 
     return hits / k
 
 
-def recall_at_k(recommended_ids, relevant_ids, k):
+def recall_at_k(recommended_ids, relevant_ids, k=TOP_K):
+
+    if k <= 0:
+        raise ValueError("k must be a positive integer.")
 
     if not relevant_ids:
         return 0.0
 
-    recommended_ids = recommended_ids[:k]
+    selected = recommended_ids[:k]
 
     hits = sum(
         movie_id in relevant_ids
-        for movie_id in recommended_ids
+        for movie_id in selected
     )
 
     return hits / len(relevant_ids)
 
 
-def ndcg_at_k(recommended_ids, relevant_ids, k):
+def ndcg_at_k(recommended_ids, relevant_ids, k=TOP_K):
+    """Binary-relevance NDCG@K."""
 
-    recommended_ids = recommended_ids[:k]
+    if k <= 0:
+        raise ValueError("k must be a positive integer.")
+
+    selected = recommended_ids[:k]
 
     dcg = 0.0
 
-    for rank, movie_id in enumerate(recommended_ids):
+    for rank, movie_id in enumerate(selected):
 
         if movie_id in relevant_ids:
-            dcg += 1 / math.log2(rank + 2)
+            dcg += 1.0 / math.log2(rank + 2)
 
     ideal_hits = min(len(relevant_ids), k)
 
@@ -112,83 +129,522 @@ def ndcg_at_k(recommended_ids, relevant_ids, k):
         return 0.0
 
     ideal_dcg = sum(
-        1 / math.log2(rank + 2)
+        1.0 / math.log2(rank + 2)
         for rank in range(ideal_hits)
     )
 
     return dcg / ideal_dcg
 
 
-# ==========================================
-# STEP 3: MAIN EVALUATION
-# ==========================================
+# ==================================================
+# STEP 3: RESULT STORAGE
+# ==================================================
 
-def evaluate_hybrid():
+def create_metric_store(model_names):
+
+    return {
+        name: {
+            "precision": [],
+            "recall": [],
+            "ndcg": [],
+            "users_with_recommendations": 0,
+            "recommended_movie_ids": set()
+        }
+        for name in model_names
+    }
+
+
+def record_metrics(
+    model_name,
+    recommended_ids,
+    relevant_ids,
+    store
+):
+    """Record per-user metrics and coverage information."""
+
+    recommended_ids = [
+        int(movie_id)
+        for movie_id in recommended_ids[:TOP_K]
+    ]
+
+    store[model_name]["precision"].append(
+        precision_at_k(
+            recommended_ids,
+            relevant_ids,
+            TOP_K
+        )
+    )
+
+    store[model_name]["recall"].append(
+        recall_at_k(
+            recommended_ids,
+            relevant_ids,
+            TOP_K
+        )
+    )
+
+    store[model_name]["ndcg"].append(
+        ndcg_at_k(
+            recommended_ids,
+            relevant_ids,
+            TOP_K
+        )
+    )
+
+    if recommended_ids:
+
+        store[model_name]["users_with_recommendations"] += 1
+
+        store[model_name][
+            "recommended_movie_ids"
+        ].update(recommended_ids)
+
+
+# ==================================================
+# STEP 4: CONTENT-BASED CANDIDATES
+# ==================================================
+
+def get_content_candidates(
+    seed_movie_title,
+    movies,
+    tfidf_matrix,
+    excluded_movie_ids,
+    movie_title_lookup
+):
+    """Generate an independent content-based candidate list."""
+
+    content_recs = recommender.recommend_movies(
+        seed_movie_title,
+        movies,
+        tfidf_matrix,
+        top_n=len(movies) - 1
+    )
+
+    if content_recs is None or content_recs.empty:
+
+        return pd.DataFrame(
+            columns=["movieId", "content_similarity"]
+        )
+
+    if "similarity_score" not in content_recs.columns:
+
+        raise ValueError(
+            "Content recommender output must contain "
+            "'similarity_score'."
+        )
+
+    # Attach movie IDs through the title lookup.
+
+    if "movieId" not in content_recs.columns:
+
+        content_recs = content_recs.merge(
+            movie_title_lookup,
+            on="title",
+            how="left",
+            validate="many_to_one"
+        )
+
+    content_candidates = content_recs[
+        ["movieId", "similarity_score"]
+    ].rename(
+        columns={
+            "similarity_score": "content_similarity"
+        }
+    )
+
+    content_candidates = (
+        content_candidates.dropna(subset=["movieId"]).copy()
+    )
+
+    content_candidates["movieId"] = (
+        content_candidates["movieId"].astype(int)
+    )
+
+    content_candidates["content_similarity"] = (
+        content_candidates["content_similarity"]
+        .astype(float)
+        .clip(0.0, 1.0)
+    )
+
+    content_candidates = (
+        content_candidates.drop_duplicates("movieId")
+    )
+
+    content_candidates = content_candidates[
+        ~content_candidates["movieId"].isin(excluded_movie_ids)
+    ]
+
+    return content_candidates.sort_values(
+        "content_similarity",
+        ascending=False
+    ).reset_index(drop=True)
+
+
+# ==================================================
+# STEP 5: COLLABORATIVE CANDIDATES
+# ==================================================
+
+def get_collaborative_candidates(
+    user_id,
+    movies,
+    rating_matrix,
+    user_means,
+    user_similarity,
+    excluded_movie_ids
+):
+    """Generate an independent collaborative candidate list."""
+
+    collaborative_recs = (
+        collaborative_recommender.recommend_for_user(
+            user_id=int(user_id),
+            rating_matrix=rating_matrix,
+            user_means=user_means,
+            user_similarity=user_similarity,
+            movies=movies,
+            top_n=len(movies),
+            min_support=MIN_SUPPORT,
+            neighbor_count=NEIGHBOR_COUNT,
+            regularization=REGULARIZATION
+        )
+    )
+
+    required_columns = [
+        "movieId",
+        "predicted_rating",
+        "similar_users_rated"
+    ]
+
+    if collaborative_recs is None or collaborative_recs.empty:
+
+        return pd.DataFrame(
+            columns=required_columns
+        )
+
+    missing_columns = [
+        column
+        for column in required_columns
+        if column not in collaborative_recs.columns
+    ]
+
+    if missing_columns:
+
+        raise ValueError(
+            f"Collaborative recommender output is missing "
+            f"columns: {missing_columns}"
+        )
+
+    candidates = collaborative_recs[
+        required_columns
+    ].copy()
+
+    candidates["movieId"] = (
+        candidates["movieId"].astype(int)
+    )
+
+    candidates["predicted_rating"] = (
+        candidates["predicted_rating"]
+        .astype(float)
+        .clip(0.5, 5.0)
+    )
+
+    candidates["similar_users_rated"] = (
+        candidates["similar_users_rated"].astype(int)
+    )
+
+    candidates = candidates.drop_duplicates("movieId")
+
+    candidates = candidates[
+        ~candidates["movieId"].isin(excluded_movie_ids)
+    ]
+
+    return candidates.sort_values(
+        [
+            "predicted_rating",
+            "similar_users_rated"
+        ],
+        ascending=[False, False]
+    ).reset_index(drop=True)
+
+
+# ==================================================
+# STEP 6: HYBRID CANDIDATE RANKING
+# ==================================================
+
+def rank_hybrid_candidates(
+    content_candidates,
+    collaborative_candidates,
+    content_weight
+):
+    """Rank the candidate union using only available model signals.
+
+    Missing collaborative predictions are not replaced with a user-average
+    rating. Each candidate is scored using only the signals available for it.
+    """
+
+    if isinstance(content_weight, bool) or not isinstance(
+        content_weight, (int, float, np.integer, np.floating)
+    ):
+        raise ValueError(
+            "content_weight must be a number between 0 and 1."
+        )
+
+    content_weight = float(content_weight)
+
+    if not 0.0 <= content_weight <= 1.0:
+        raise ValueError(
+            "content_weight must be between 0 and 1."
+        )
+
+    candidates = pd.merge(
+        content_candidates,
+        collaborative_candidates,
+        on="movieId",
+        how="outer",
+        validate="one_to_one"
+    )
+
+    if candidates.empty:
+        return []
+
+    # Identify available signals before filling missing values.
+
+    has_content = (
+        candidates["content_similarity"].notna()
+    )
+
+    has_collaborative = (
+        candidates["predicted_rating"].notna()
+    )
+
+    # At weight 0, use only collaborative candidates.
+
+    if content_weight == 0.0:
+
+        candidates = candidates.loc[
+            has_collaborative
+        ].copy()
+
+        has_content = has_content.loc[
+            candidates.index
+        ]
+
+        has_collaborative = has_collaborative.loc[
+            candidates.index
+        ]
+
+    # At weight 1, use only content-based candidates.
+
+    elif content_weight == 1.0:
+
+        candidates = candidates.loc[
+            has_content
+        ].copy()
+
+        has_content = has_content.loc[
+            candidates.index
+        ]
+
+        has_collaborative = has_collaborative.loc[
+            candidates.index
+        ]
+
+    if candidates.empty:
+        return []
+
+    content_available = has_content.astype(float)
+
+    collaborative_available = (
+        has_collaborative.astype(float)
+    )
+
+    # Missing content similarity becomes zero, but its availability
+    # is still tracked separately.
+
+    candidates["content_similarity"] = (
+        candidates["content_similarity"]
+        .fillna(0.0)
+        .astype(float)
+        .clip(0.0, 1.0)
+    )
+
+    # Keep missing collaborative predictions as NaN.
+
+    candidates["similar_users_rated"] = (
+        candidates["similar_users_rated"]
+        .fillna(0)
+        .astype(int)
+    )
+
+    candidates["collaborative_score"] = (
+        (candidates["predicted_rating"] - 0.5) / 4.5
+    ).clip(0.0, 1.0)
+
+    collaborative_weight = 1.0 - content_weight
+
+    # Available-signal weighted scoring.
+
+    numerator = (
+        content_weight
+        * candidates["content_similarity"]
+        * content_available
+        +
+        collaborative_weight
+        * candidates["collaborative_score"].fillna(0.0)
+        * collaborative_available
+    )
+
+    denominator = (
+        content_weight * content_available
+        +
+        collaborative_weight * collaborative_available
+    )
+
+    candidates["hybrid_score"] = np.divide(
+        numerator.to_numpy(dtype=float),
+        denominator.to_numpy(dtype=float),
+        out=np.zeros(len(candidates), dtype=float),
+        where=denominator.to_numpy(dtype=float) > 0.0
+    )
+
+    candidates = candidates.sort_values(
+        [
+            "hybrid_score",
+            "similar_users_rated"
+        ],
+        ascending=[False, False]
+    )
+
+    return (
+        candidates["movieId"]
+        .head(TOP_K)
+        .astype(int)
+        .tolist()
+    )
+
+
+# ==================================================
+# STEP 7: MAIN EVALUATION
+# ==================================================
+
+def evaluate_models():
 
     print("\nLoading MovieLens dataset...")
 
-    movies = load_movies()
+    movies = recommender.load_movies()
 
     ratings = pd.read_csv("data/ratings.csv")
 
     print("Movies:", len(movies))
     print("Ratings:", len(ratings))
 
-    # Create an 80:20 split separately for every user
-    train_ratings, test_ratings = split_ratings_per_user(
-        ratings
+    # ----------------------------------------------
+    # TRAIN-TEST SPLIT
+    # ----------------------------------------------
+
+    print("\nCreating per-user 80:20 train/test split...")
+
+    train_ratings, test_ratings = (
+        split_ratings_per_user(ratings)
     )
 
-    print("\nTraining ratings:", len(train_ratings))
+    print("Training ratings:", len(train_ratings))
     print("Testing ratings:", len(test_ratings))
 
-    # Build content-based model using movie information
+    # ----------------------------------------------
+    # BUILD CONTENT-BASED MODEL
+    # ----------------------------------------------
+
     print("\nBuilding content-based model...")
 
-    # build_model returns vectorizer and TF-IDF matrix
-    tfidf, tfidf_matrix = build_model(movies)
+    tfidf, tfidf_matrix = recommender.build_model(movies)
 
-    # Build collaborative model using ONLY training ratings
-    print("Building collaborative model...")
+    # ----------------------------------------------
+    # BUILD COLLABORATIVE MODEL
+    # ----------------------------------------------
 
-    rating_matrix, user_means, user_similarity = (
-        build_collaborative_model(train_ratings)
+    print("Building collaborative filtering model...")
+
+    (
+        rating_matrix,
+        user_means,
+        user_similarity
+    ) = collaborative_recommender.build_collaborative_model(
+        train_ratings
     )
 
-    # Users having at least one relevant test rating
+    # ----------------------------------------------
+    # SELECT ELIGIBLE USERS
+    # ----------------------------------------------
+
     eligible_users = (
-        test_ratings[
-            test_ratings["rating"] >= RELEVANT_RATING
-        ]["userId"]
+        test_ratings.loc[
+            test_ratings["rating"] >= RELEVANT_RATING,
+            "userId"
+        ]
         .drop_duplicates()
         .tolist()
     )
 
     print("\nEligible users:", len(eligible_users))
 
-    # Metric storage for every weight combination
-    results = {}
+    # ----------------------------------------------
+    # MODEL NAMES
+    # ----------------------------------------------
 
-    for weight in CONTENT_WEIGHTS:
+    hybrid_names = [
+        (
+            f"Hybrid ({weight:.0%} Content / "
+            f"{1.0 - weight:.0%} Collaborative)"
+        )
+        for weight in CONTENT_WEIGHTS
+    ]
 
-        results[weight] = {
-            "precision": [],
-            "recall": [],
-            "ndcg": [],
-            "users_with_recommendations": 0
-        }
+    model_names = [
+        "Content-Based",
+        "Collaborative Filtering",
+        *hybrid_names
+    ]
 
-    movies_lookup = movies.set_index("movieId")["title"]
+    results = create_metric_store(model_names)
 
-    # ======================================
-    # STEP 4: EVALUATE EACH USER
-    # ======================================
+    # Content recommender returns movie titles.
+    movie_title_lookup = movies[
+        ["movieId", "title"]
+    ].drop_duplicates(subset=["title"])
 
-    for index, user_id in enumerate(eligible_users, start=1):
+    movies_by_id = (
+        movies.drop_duplicates(subset=["movieId"])
+        .set_index("movieId")
+    )
+
+    evaluated_users = 0
+
+    # ----------------------------------------------
+    # EVALUATE EVERY USER
+    # ----------------------------------------------
+
+    print("\nStarting independent model comparison...\n")
+
+    for index, user_id in enumerate(
+        eligible_users,
+        start=1
+    ):
+
+        user_train = train_ratings[
+            train_ratings["userId"] == user_id
+        ]
 
         user_test = test_ratings[
             test_ratings["userId"] == user_id
         ]
+
+        if (
+            user_train.empty
+            or user_id not in rating_matrix.index
+        ):
+            continue
+
+        # Relevant test items are used only for evaluation.
 
         relevant_ids = set(
             user_test.loc[
@@ -197,25 +653,23 @@ def evaluate_hybrid():
             ].astype(int)
         )
 
-        user_train = train_ratings[
-            train_ratings["userId"] == user_id
-        ]
-
-        if user_train.empty:
+        if not relevant_ids:
             continue
 
-        # Select a movie the user liked from training ratings.
-        # This uses training data only and does not inspect test ratings.
+        # ------------------------------------------
+        # SELECT A LIKED TRAINING MOVIE
+        # ------------------------------------------
+
         liked_train = user_train[
             user_train["rating"] >= RELEVANT_RATING
         ]
 
-        # If the user has no training rating >= threshold,
-        # select randomly from their highest-rated training movies.
         if liked_train.empty:
 
+            highest_rating = user_train["rating"].max()
+
             seed_pool = user_train[
-                user_train["rating"] == user_train["rating"].max()
+                user_train["rating"] == highest_rating
             ]
 
         else:
@@ -229,253 +683,256 @@ def evaluate_hybrid():
 
         seed_movie_id = int(seed_row["movieId"])
 
-        if seed_movie_id not in movies_lookup.index:
+        if seed_movie_id not in movies_by_id.index:
             continue
 
-        seed_movie_title = movies_lookup.loc[seed_movie_id]
+        seed_movie_title = movies_by_id.loc[
+            seed_movie_id,
+            "title"
+        ]
 
-        # Get content-based recommendations
-        content_recs = recommend_movies(
+        # ------------------------------------------
+        # EXCLUDE TRAINING-RATED AND SEED MOVIES
+        # ------------------------------------------
+
+        rated_movie_ids = set(
+            rating_matrix.loc[user_id]
+            .dropna()
+            .index.astype(int)
+        )
+
+        excluded_movie_ids = (
+            rated_movie_ids | {seed_movie_id}
+        )
+
+        # ------------------------------------------
+        # GENERATE CONTENT CANDIDATES
+        # ------------------------------------------
+
+        content_candidates = get_content_candidates(
             seed_movie_title,
             movies,
             tfidf_matrix,
-            top_n=len(movies) - 1
+            excluded_movie_ids,
+            movie_title_lookup
         )
 
-        # Handle content similarity column
-        if "similarity_score" in content_recs.columns:
+        # ------------------------------------------
+        # GENERATE COLLABORATIVE CANDIDATES
+        # ------------------------------------------
 
-            content_recs = content_recs.rename(
-                columns={
-                    "similarity_score": "content_similarity"
-                }
+        collaborative_candidates = (
+            get_collaborative_candidates(
+                user_id,
+                movies,
+                rating_matrix,
+                user_means,
+                user_similarity,
+                excluded_movie_ids
             )
-
-        elif "content_similarity" not in content_recs.columns:
-
-            raise ValueError(
-                "Content recommendation score column not found."
-            )
-
-        # Attach movie IDs if not already present
-        if "movieId" not in content_recs.columns:
-
-            content_recs = content_recs.merge(
-                movies[["movieId", "title"]],
-                on="title",
-                how="left"
-            )
-
-        content_recs = content_recs[
-            ["movieId", "content_similarity"]
-        ].drop_duplicates("movieId")
-
-        # Get collaborative recommendations
-        collaborative_recs = recommend_for_user(
-            user_id,
-            rating_matrix,
-            user_means,
-            user_similarity,
-            movies,
-            top_n=len(movies),
-            min_support=MIN_SUPPORT,
-            neighbor_count=NEIGHBOR_COUNT,
-            regularization=REGULARIZATION
         )
 
-        # Combine candidates from both models
-        candidates = content_recs.merge(
-            collaborative_recs[
-                [
-                    "movieId",
-                    "predicted_rating",
-                    "similar_users_rated"
-                ]
-            ],
-            on="movieId",
-            how="inner"
+        # ------------------------------------------
+        # MODEL 1: CONTENT-BASED
+        # ------------------------------------------
+
+        content_ids = (
+            content_candidates["movieId"]
+            .head(TOP_K)
+            .astype(int)
+            .tolist()
         )
 
-        # Remove any duplicate movie records
-        candidates = candidates.drop_duplicates("movieId")
+        record_metrics(
+            "Content-Based",
+            content_ids,
+            relevant_ids,
+            results
+        )
 
-        if not candidates.empty:
+        # ------------------------------------------
+        # MODEL 2: COLLABORATIVE FILTERING
+        # ------------------------------------------
 
-            # Normalize collaborative predictions to 0-1
-            candidates["collaborative_score"] = (
-                (candidates["predicted_rating"] - 0.5) / 4.5
-            ).clip(0, 1)
+        collaborative_ids = (
+            collaborative_candidates["movieId"]
+            .head(TOP_K)
+            .astype(int)
+            .tolist()
+        )
 
-        # ==================================
-        # STEP 5: TEST DIFFERENT WEIGHTS
-        # ==================================
+        record_metrics(
+            "Collaborative Filtering",
+            collaborative_ids,
+            relevant_ids,
+            results
+        )
 
-        for weight in CONTENT_WEIGHTS:
+        # ------------------------------------------
+        # MODEL 3: HYBRID WEIGHT COMBINATIONS
+        # ------------------------------------------
 
-            ranked = candidates.copy()
+        for weight, model_name in zip(
+            CONTENT_WEIGHTS,
+            hybrid_names
+        ):
 
-            if not ranked.empty:
-
-                ranked["hybrid_score"] = (
-                    weight * ranked["content_similarity"]
-                    + (1 - weight)
-                    * ranked["collaborative_score"]
-                )
-
-                ranked = ranked.sort_values(
-                    ["hybrid_score", "similar_users_rated"],
-                    ascending=[False, False]
-                )
-
-                recommended_ids = (
-                    ranked["movieId"]
-                    .head(TOP_K)
-                    .astype(int)
-                    .tolist()
-                )
-
-            else:
-
-                recommended_ids = []
-
-            # Calculate ranking metrics
-            precision = precision_at_k(
-                recommended_ids,
-                relevant_ids,
-                TOP_K
+            hybrid_ids = rank_hybrid_candidates(
+                content_candidates,
+                collaborative_candidates,
+                weight
             )
 
-            recall = recall_at_k(
-                recommended_ids,
+            record_metrics(
+                model_name,
+                hybrid_ids,
                 relevant_ids,
-                TOP_K
+                results
             )
 
-            ndcg = ndcg_at_k(
-                recommended_ids,
-                relevant_ids,
-                TOP_K
-            )
+        evaluated_users += 1
 
-            results[weight]["precision"].append(precision)
-            results[weight]["recall"].append(recall)
-            results[weight]["ndcg"].append(ndcg)
-
-            if recommended_ids:
-                results[weight][
-                    "users_with_recommendations"
-                ] += 1
+        # ------------------------------------------
+        # PROGRESS
+        # ------------------------------------------
 
         if index % 50 == 0:
+
             print(
                 f"Processed {index}/{len(eligible_users)} users..."
             )
 
-    # ======================================
-    # STEP 6: DISPLAY RESULTS
-    # ======================================
+    if evaluated_users == 0:
+
+        raise RuntimeError(
+            "No eligible users were successfully evaluated."
+        )
+
+    # ==================================================
+    # STEP 8: BUILD COMPARISON TABLE
+    # ==================================================
 
     result_rows = []
 
-    total_users = len(eligible_users)
+    catalog_size = int(
+        movies["movieId"].nunique()
+    )
 
-    for weight in CONTENT_WEIGHTS:
+    for model_name in model_names:
 
-        current = results[weight]
-
-        precision_values = current["precision"]
-        recall_values = current["recall"]
-        ndcg_values = current["ndcg"]
-
-        evaluated_count = len(precision_values)
+        current = results[model_name]
 
         result_rows.append({
 
-            "Content Weight": weight,
+            "Model": model_name,
 
-            "Collaborative Weight": 1 - weight,
-
-            "Precision@10": (
-                np.mean(precision_values)
-                if evaluated_count else 0
+            "Evaluated Users": len(
+                current["precision"]
             ),
 
-            "Recall@10": (
-                np.mean(recall_values)
-                if evaluated_count else 0
+            "Precision@10": float(
+                np.mean(current["precision"])
             ),
 
-            "NDCG@10": (
-                np.mean(ndcg_values)
-                if evaluated_count else 0
+            "Recall@10": float(
+                np.mean(current["recall"])
             ),
 
-            "Coverage (%)": (
+            "NDCG@10": float(
+                np.mean(current["ndcg"])
+            ),
+
+            "User Coverage (%)": (
                 current["users_with_recommendations"]
-                / total_users * 100
-                if total_users else 0
+                / evaluated_users * 100
+            ),
+
+            "Catalog Coverage (%)": (
+                len(current["recommended_movie_ids"])
+                / catalog_size * 100
             )
 
         })
 
-    results_df = pd.DataFrame(result_rows)
-
-    results_df = results_df.sort_values(
+    results_df = pd.DataFrame(
+        result_rows
+    ).sort_values(
         "NDCG@10",
         ascending=False
+    ).reset_index(drop=True)
+
+    # ==================================================
+    # STEP 9: DISPLAY RESULTS
+    # ==================================================
+
+    print("\n" + "=" * 88)
+    print("        DAY 15 - INDEPENDENT MODEL COMPARISON")
+    print("=" * 88)
+
+    print("\nDataset: MovieLens Latest Small")
+    print("Movies:", len(movies))
+    print("Training ratings:", len(train_ratings))
+    print("Testing ratings:", len(test_ratings))
+    print("Eligible users:", len(eligible_users))
+    print("Successfully evaluated users:", evaluated_users)
+    print("Relevant rating threshold:", RELEVANT_RATING)
+    print("Ranking cutoff:", TOP_K)
+
+    print(
+        "\nCandidate strategy: Independent base lists + union for hybrid"
     )
 
-    print("\n" + "=" * 65)
-    print("          HYBRID RECOMMENDATION EVALUATION")
-    print("=" * 65)
+    print("\nHybrid scoring: Available-signal weighted normalization")
 
-    print("\nRelevant rating threshold:", RELEVANT_RATING)
-    print("Top K:", TOP_K)
-    print("Eligible users:", total_users)
-
-    print("\nRESULT COMPARISON:\n")
+    print("\nMODEL COMPARISON (sorted by NDCG@10):\n")
 
     print(
         results_df.round(4).to_string(index=False)
     )
 
-    # Best weight according to NDCG@10
-    if not results_df.empty:
+    # ----------------------------------------------
+    # BEST MODEL
+    # ----------------------------------------------
 
-        best = results_df.iloc[0]
+    best = results_df.iloc[0]
 
-        print("\n" + "=" * 65)
-        print("BEST WEIGHT COMBINATION (BY NDCG@10)")
-        print("=" * 65)
+    print("\n" + "=" * 88)
+    print("BEST MODEL ACCORDING TO NDCG@10")
+    print("=" * 88)
 
-        print(
-            "Content Weight:",
-            best["Content Weight"]
-        )
+    print("Model:", best["Model"])
 
-        print(
-            "Collaborative Weight:",
-            best["Collaborative Weight"]
-        )
+    print(
+        "NDCG@10:",
+        round(best["NDCG@10"], 4)
+    )
 
-        print(
-            "NDCG@10:",
-            round(best["NDCG@10"], 4)
-        )
+    print(
+        "Precision@10:",
+        round(best["Precision@10"], 4)
+    )
 
-    # Save results
+    print(
+        "Recall@10:",
+        round(best["Recall@10"], 4)
+    )
+
+    # ==================================================
+    # STEP 10: SAVE RESULTS
+    # ==================================================
+
     results_df.to_csv(
-        "hybrid_evaluation_results.csv",
+        OUTPUT_FILE,
         index=False
     )
 
-    print("\nResults saved to hybrid_evaluation_results.csv")
+    print("\nResults saved to:", OUTPUT_FILE)
 
 
-# ==========================================
+# ==================================================
 # PROGRAM ENTRY POINT
-# ==========================================
+# ==================================================
 
 if __name__ == "__main__":
 
-    evaluate_hybrid()
+    evaluate_models()

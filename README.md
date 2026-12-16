@@ -58,6 +58,7 @@ CineMatch-AI/
 ├── evaluate_collaborative.py
 ├── evaluate_hybrid.py
 ├── hybrid_evaluation_results.csv
+├── day15_model_comparison.csv
 ├── test_recommender.py
 ├── test_collaborative.py
 ├── test_hybrid.py
@@ -347,6 +348,38 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 
 **Evaluation note:** The evaluation currently ranks the intersection of content-based and collaborative candidate lists. Therefore, the 100% content-weight setting is not a standalone content-only benchmark. The results should be interpreted within this candidate-generation setup, and the small NDCG@10 difference between collaborative-only and 25%/75% should not be treated as proof that the hybrid model is statistically better.
 
+### Day 15 – Independent Evaluation and Hybrid Scoring Improvements
+
+- Reworked hybrid candidate ranking to use **independent candidate generation** for Content-Based and Collaborative Filtering models, then combine their candidate lists using a union for hybrid recommendations.
+- Replaced the previous fallback that assigned a user's average rating to candidates without collaborative predictions. Missing collaborative predictions now remain unavailable instead of being treated as genuine model estimates.
+- Implemented **available-signal weighted scoring**. Each candidate is scored using only the recommendation signals available for that movie:
+  - When both signals are available, the configured content and collaborative weights are applied and normalized.
+  - When only content similarity is available, the content score is used.
+  - When only a collaborative prediction is available, the normalized collaborative score is used.
+- Updated `test_hybrid.py` to validate missing collaborative scores and available-signal score calculations.
+- Successfully passed all **19 hybrid recommender tests** and all **50 project tests** using `python -m unittest discover -v`.
+- Updated `evaluate_hybrid.py` to use the same available-signal scoring method as `hybrid_recommender.py`.
+- Evaluated the MovieLens Latest Small dataset using a per-user **80:20 train-test split** with **80,419 training ratings** and **20,417 testing ratings**.
+- Evaluated **600 eligible users**. Ratings of **4.0 or higher** were treated as relevant, and the ranking cutoff was **10 recommendations**.
+- Compared Content-Based, Collaborative Filtering, and three hybrid weight combinations using Precision@10, Recall@10, NDCG@10, User Coverage, and Catalog Coverage.
+- Saved the updated results to `day15_model_comparison.csv`, keeping the Day 14 results file `hybrid_evaluation_results.csv` separate.
+
+#### Day 15 – Independent Model Comparison Results
+
+| Model | Precision@10 | Recall@10 | NDCG@10 | User Coverage (%) | Catalog Coverage (%) |
+|---|---:|---:|---:|---:|---:|
+| Collaborative Filtering | **0.1548** | **0.1339** | **0.1975** | 99.8333 | 3.7569 |
+| Hybrid (25% Content / 75% Collaborative) | 0.1480 | 0.1289 | 0.1814 | 100.0000 | 8.3042 |
+| Hybrid (50% Content / 50% Collaborative) | 0.1110 | 0.1022 | 0.1243 | 100.0000 | 15.7155 |
+| Hybrid (75% Content / 25% Collaborative) | 0.0443 | 0.0447 | 0.0493 | 100.0000 | 23.9068 |
+| Content-Based | 0.0068 | 0.0071 | 0.0107 | 100.0000 | 24.7075 |
+
+- **Collaborative Filtering** achieved the highest ranking quality in this experiment, with NDCG@10 of **0.1975**, Precision@10 of **0.1548**, and Recall@10 of **0.1339**.
+- **Hybrid (25% Content / 75% Collaborative)** achieved NDCG@10 of **0.1814** while increasing catalog coverage from **3.7569%** for Collaborative Filtering to **8.3042%**.
+- Increasing the content weight increased catalog coverage in this experiment, but reduced Precision@10, Recall@10, and NDCG@10.
+- The results indicate a ranking-quality versus catalog-coverage trade-off. Collaborative Filtering is the best-ranking baseline in this evaluation, while Hybrid 25/75 provides broader catalog discovery with a relatively small reduction in NDCG@10.
+
+**Evaluation methodology note:** Day 14 used an intersection of Content-Based and Collaborative Filtering candidates, while Day 15 uses independent base candidate lists and a union for hybrid ranking. Therefore, Day 14 and Day 15 metrics are based on different candidate-generation methods and should not be compared as though they came from the same experiment. Day 15 is the updated independent model comparison. The results are from one deterministic train-test split and do not establish statistical significance.
 
 ## 🔜 Upcoming Development
 
@@ -360,7 +393,9 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 
 ### Future Development
 
-- Improve recommendation evaluation with broader candidate generation and additional offline ranking experiments.
+- Investigate improvements to content-based ranking and evaluate the effect on hybrid recommendation quality.
+- Explore additional offline ranking experiments and validation splits.
+- Review and polish the Streamlit Hybrid page using the updated available-signal scoring behavior.
 - Improve application performance and user experience.
 - Implement final testing and deployment.
 - Explore user authentication and individual collection management for deployment.
@@ -445,8 +480,10 @@ python evaluate_hybrid.py
 To run all recommendation test suites:
 
 ```bash
-python -m unittest test_recommender.py test_collaborative.py test_hybrid.py -v
+python -m unittest discover -v
 ```
+
+The current project test suite contains 50 tests across the content-based, collaborative, and hybrid recommendation modules.
 
 ## 🎯 Project Goals
 

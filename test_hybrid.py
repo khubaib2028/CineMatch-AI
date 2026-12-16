@@ -140,8 +140,19 @@ class TestHybridRecommender(unittest.TestCase):
 
         result = self.get_recommendations()
 
+        # Collaborative scores can be NaN for content-only candidates.
+        # Validate only the available collaborative scores.
+
+        available_scores = (
+            result["collaborative_score"].dropna()
+        )
+
+        self.assertFalse(
+            available_scores.empty
+        )
+
         self.assertTrue(
-            result["collaborative_score"].between(
+            available_scores.between(
                 0.0, 1.0
             ).all()
         )
@@ -160,9 +171,74 @@ class TestHybridRecommender(unittest.TestCase):
 
         result = self.get_recommendations()
 
-        expected = (
-            0.5 * result["content_similarity"]
-            + 0.5 * result["collaborative_score"]
+        # Determine which recommendation signals are available.
+        # Missing content scores are represented by zero.
+        # Missing collaborative scores are represented by NaN.
+
+        content_available = (
+            result["content_similarity"] > 0
+        )
+
+        collaborative_available = (
+            result["collaborative_score"].notna()
+        )
+
+        both_available = (
+            content_available & collaborative_available
+        )
+
+        content_only = (
+            content_available & ~collaborative_available
+        )
+
+        collaborative_only = (
+            ~content_available & collaborative_available
+        )
+
+        # Every candidate must have at least one available signal.
+
+        self.assertTrue(
+            (
+                both_available
+                | content_only
+                | collaborative_only
+            ).all()
+        )
+
+        expected = pd.Series(
+            index=result.index,
+            dtype=float
+        )
+
+        # Both signals available: 50% content + 50% collaborative.
+
+        expected.loc[both_available] = (
+            0.5 * result.loc[
+                both_available,
+                "content_similarity"
+            ]
+            + 0.5 * result.loc[
+                both_available,
+                "collaborative_score"
+            ]
+        )
+
+        # Only content signal available: use content score.
+
+        expected.loc[content_only] = (
+            result.loc[
+                content_only,
+                "content_similarity"
+            ]
+        )
+
+        # Only collaborative signal available: use collaborative score.
+
+        expected.loc[collaborative_only] = (
+            result.loc[
+                collaborative_only,
+                "collaborative_score"
+            ]
         )
 
         np.testing.assert_allclose(
@@ -187,8 +263,28 @@ class TestHybridRecommender(unittest.TestCase):
             min_support=5
         )
 
+        # Content-only candidates can have zero collaborative support.
+        # Collaborative candidates must satisfy minimum support.
+
+        support = result["similar_users_rated"]
+
         self.assertTrue(
-            (result["similar_users_rated"] >= 5).all()
+            (
+                (support == 0) | (support >= 5)
+            ).all()
+        )
+
+        # Verify collaborative candidates exist and satisfy
+        # the minimum support threshold.
+
+        collaborative_support = support[support > 0]
+
+        self.assertFalse(
+            collaborative_support.empty
+        )
+
+        self.assertTrue(
+            (collaborative_support >= 5).all()
         )
 
     def test_invalid_content_weight(self):
