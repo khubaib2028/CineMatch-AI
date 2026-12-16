@@ -1,5 +1,6 @@
 
 import html
+import random
 
 import streamlit as st
 import recommender
@@ -316,6 +317,24 @@ genre_options = sorted(genre_counts.index.tolist())
 
 
 # --------------------------------------------------
+# SURPRISE ME - RANDOM MOVIE SELECTION
+# --------------------------------------------------
+
+# Keep the selected movie in Streamlit session state.
+if "home_movie_select" not in st.session_state:
+    st.session_state["home_movie_select"] = movie_titles[default_index]
+
+
+def select_random_movie():
+    """Select a random movie and clear stale recommendations."""
+
+    st.session_state["home_movie_select"] = random.choice(movie_titles)
+
+    st.session_state.pop("last_recommendations", None)
+    st.session_state.pop("last_recommended_movie", None)
+
+
+# --------------------------------------------------
 # SIDEBAR NAVIGATION
 # --------------------------------------------------
 
@@ -370,6 +389,129 @@ with st.sidebar:
         "<p class='small-note'>Built with Python & Machine Learning</p>",
         unsafe_allow_html=True
     )
+
+
+# --------------------------------------------------
+# EXPLORE PAGE - SEARCH AND FILTERS
+# --------------------------------------------------
+
+if selected_page == "🔎 Explore":
+
+    st.title("🔎 Explore Movies")
+
+    st.write(
+        "Search and discover movies from the CineMatch library."
+    )
+
+    # Search movies by title
+
+    search_query = st.text_input(
+        "Search movie by title",
+        placeholder="Enter a movie name...",
+        key="explore_search"
+    )
+
+    # Genre filter
+
+    filter_col1, filter_col2 = st.columns(2)
+
+    with filter_col1:
+
+        selected_explore_genre = st.selectbox(
+            "Filter by Genre",
+            ["All Genres"] + genre_options,
+            key="explore_genre"
+        )
+
+    # Release year filter
+
+    year_options = sorted(
+        movies["year"].astype(str).dropna().unique().tolist()
+    )
+
+    year_options = [
+        year for year in year_options
+        if year not in ["Unknown", "", "nan"]
+    ]
+
+    with filter_col2:
+
+        selected_year = st.selectbox(
+            "Filter by Release Year",
+            ["All Years"] + year_options,
+            key="explore_year"
+        )
+
+    # Apply selected filters
+
+    filtered_movies = movies.copy()
+
+    # Title search
+
+    if search_query.strip():
+
+        filtered_movies = filtered_movies[
+            filtered_movies["title"].str.contains(
+                search_query.strip(),
+                case=False,
+                regex=False,
+                na=False
+            )
+        ]
+
+    # Genre filter
+
+    if selected_explore_genre != "All Genres":
+
+        filtered_movies = filtered_movies[
+            filtered_movies["genres"].str.contains(
+                selected_explore_genre,
+                regex=False,
+                na=False
+            )
+        ]
+
+    # Release year filter
+
+    if selected_year != "All Years":
+
+        filtered_movies = filtered_movies[
+            filtered_movies["year"].astype(str) == selected_year
+        ]
+
+    # Display filtered results
+
+    st.markdown("---")
+
+    st.subheader("🎬 Search Results")
+
+    st.metric(
+        "Movies Found",
+        f"{len(filtered_movies):,}"
+    )
+
+    if filtered_movies.empty:
+
+        st.warning(
+            "No movies found. Try changing your search or filters."
+        )
+
+    else:
+
+        st.dataframe(
+            filtered_movies[["title", "year", "genres"]].head(100),
+            width="stretch",
+            hide_index=True
+        )
+
+        if len(filtered_movies) > 100:
+
+            st.caption(
+                "Showing the first 100 results. "
+                "Use search and filters to narrow down your results."
+            )
+
+    st.stop()
 
 
 # --------------------------------------------------
@@ -520,11 +662,32 @@ with main_col:
         unsafe_allow_html=True
     )
 
-    selected_movie = st.selectbox(
-        "Search or select a movie",
-        movie_titles,
-        index=default_index
-    )
+    # Movie selector and Surprise Me button
+
+    movie_select_col, surprise_col = st.columns([0.78, 0.22])
+
+    with movie_select_col:
+
+        selected_movie = st.selectbox(
+            "Search or select a movie",
+            movie_titles,
+            key="home_movie_select"
+        )
+
+    with surprise_col:
+
+        # Align the button with the movie selector.
+
+        st.markdown(
+            "<div style='height: 29px;'></div>",
+            unsafe_allow_html=True
+        )
+
+        st.button(
+            "🎲 Surprise Me",
+            use_container_width=True,
+            on_click=select_random_movie
+        )
 
     safe_selected_movie = html.escape(selected_movie)
 
