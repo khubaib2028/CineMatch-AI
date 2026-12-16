@@ -149,6 +149,14 @@ CineMatch-AI/
 ├── day19_multisplit_bootstrap_summary.csv
 ├── day19_seed_diagnostics.csv
 │
+├── evaluate_day20_seed_sensitivity.py
+├── test_day20_seed_sensitivity.py
+│
+├── day20_seed_sensitivity_summary.csv
+├── day20_seed_sensitivity_user_metrics.csv
+├── day20_seed_sensitivity_bootstrap.csv
+├── day20_seed_sensitivity_seed_diagnostics.csv
+│
 ├── test_recommender.py
 ├── test_collaborative.py
 ├── test_hybrid.py
@@ -641,6 +649,58 @@ The comparison measures the profile-based model minus its corresponding single-s
 
 Production `recommender.py`, `hybrid_recommender.py`, and `app.py` remain unchanged.
 
+### Day 20 – User Profile Seed-Count Sensitivity Analysis
+
+- Created `evaluate_day20_seed_sensitivity.py` to investigate how the maximum number of liked training movies used to construct a multi-seed user profile affects recommendation quality and catalogue coverage.
+- Compared four profile configurations using maximum seed counts of **5, 10, 20, and 40**.
+- Used the same MovieLens dataset and per-user **80:20 train-test split** with random state **42** for all configurations.
+- Evaluated **600 eligible users** for each configuration.
+- Compared Precision@10, Recall@10, NDCG@10, and catalogue coverage against the Single-Seed Content baseline.
+- Performed paired user-level bootstrap comparisons with **10,000 iterations**.
+- Created four CSV outputs containing the seed sensitivity summary, user-level metrics, bootstrap comparisons, and seed diagnostics.
+- Created `test_day20_seed_sensitivity.py` with **9 automated tests** covering bootstrap calculations, input validation, and summary ordering. All **9 tests passed**.
+- Successfully compiled both Day 20 Python files using `python -m py_compile`.
+- Ran the combined production and experimental regression suite: **94/94 tests passed**.
+
+#### Day 20 – Seed-Count Comparison
+
+The following results are from one fixed MovieLens holdout split using random state 42.
+
+| Configuration | Precision@10 | Recall@10 | NDCG@10 | Catalog Coverage (%) |
+|---|---:|---:|---:|---:|
+| Single-Seed Content | 0.00683 | 0.00714 | 0.01066 | 24.70745 |
+| Multi-Seed Profile (5) | 0.01983 | 0.01861 | 0.03008 | 15.34592 |
+| Multi-Seed Profile (10) | 0.02300 | 0.02322 | **0.03171** | 11.51714 |
+| Multi-Seed Profile (20) | 0.02067 | 0.02077 | 0.02809 | 8.55061 |
+| Multi-Seed Profile (40) | 0.01867 | 0.01924 | 0.02504 | 7.42147 |
+
+#### Day 20 – Paired Bootstrap NDCG@10 Comparisons
+
+| Comparison | Mean Difference | 95% CI Lower | 95% CI Upper |
+|---|---:|---:|---:|
+| Profile (5) vs Single-Seed Content | +0.01942 | +0.01278 | +0.02645 |
+| Profile (10) vs Single-Seed Content | +0.02105 | +0.01464 | +0.02780 |
+| Profile (20) vs Single-Seed Content | +0.01743 | +0.01117 | +0.02388 |
+| Profile (40) vs Single-Seed Content | +0.01438 | +0.00849 | +0.02047 |
+| Profile (5) vs Profile (20) | +0.00199 | -0.00393 | +0.00786 |
+| Profile (10) vs Profile (20) | +0.00362 | -0.00052 | +0.00770 |
+| Profile (40) vs Profile (20) | -0.00304 | -0.00586 | -0.00039 |
+
+**Key Findings:**
+
+- The 10-seed profile achieved the highest observed NDCG@10 (**0.03171**) among the tested profile configurations.
+- The 5-seed configuration achieved higher catalogue coverage (**15.34592%**) than the 10-seed configuration (**11.51714%**).
+- All four profile configurations had higher observed Precision@10, Recall@10, and NDCG@10 than Single-Seed Content in this evaluation. The paired bootstrap confidence intervals for their NDCG@10 differences versus Single-Seed Content were above zero.
+- The paired confidence intervals for 5-seed and 10-seed profiles versus the 20-seed baseline include zero for NDCG@10. Their observed improvements over 20 seeds were not statistically established by this analysis.
+- The 40-seed profile had lower NDCG@10 than the 20-seed profile, with a paired 95% confidence interval entirely below zero.
+- Increasing the profile seed count did not consistently improve recommendation quality or catalogue coverage.
+
+**Day 20 Model Decision:** Retain the 10-seed profile as the leading experimental candidate based on its observed NDCG@10. Do not integrate it into production yet. Further multi-split validation is required before making a production model decision.
+
+**Evaluation methodology note:** This experiment uses one fixed 80:20 MovieLens holdout split with random state 42 and 600 evaluated users. Bootstrap confidence intervals describe paired user-level uncertainty conditional on this split and dataset. They do not establish generalization across other random splits or datasets.
+
+Production `recommender.py`, `hybrid_recommender.py`, and `app.py` remain unchanged.
+
 ## 🔜 Upcoming Development
 
 ### TMDb API Integration
@@ -853,6 +913,39 @@ The Day 19 evaluator generates five CSV output files:
 These experiments require the MovieLens CSV files in the `data/` directory.
 
 **Day 19 experiment note:** All results are offline experiments. They do not modify production recommendation modules.
+
+### 12. Run Day 20 Seed-Count Sensitivity Experiments
+
+The Day 20 experiment compares multi-seed user-profile recommendations using maximum profile seed counts of 5, 10, 20, and 40.
+
+Run the evaluator:
+
+```bash
+python evaluate_day20_seed_sensitivity.py
+```
+
+Run the Day 20 unit tests:
+
+```bash
+python -m unittest test_day20_seed_sensitivity -v
+```
+
+Run the combined production and experimental regression suite:
+
+```bash
+python -m unittest test_recommender test_collaborative test_hybrid test_hybrid_v3 test_hybrid_rank_fusion test_content_user_profile test_day19_multisplit test_day20_seed_sensitivity -v
+```
+
+The Day 20 evaluator generates four CSV output files:
+
+- `day20_seed_sensitivity_summary.csv`
+- `day20_seed_sensitivity_user_metrics.csv`
+- `day20_seed_sensitivity_bootstrap.csv`
+- `day20_seed_sensitivity_seed_diagnostics.csv`
+
+These experiments require the MovieLens CSV files in the `data/` directory.
+
+**Day 20 experiment note:** This is a single-split offline evaluation. The 10-seed configuration is an experimental candidate, not a production recommendation setting. Production recommendation modules remain unchanged.
 
 ## 🎯 Project Goals
 
