@@ -11,11 +11,11 @@ The project is being developed step by step, from data exploration and preproces
 
 ## 🚀 Project Overview
 
-The goal of CineMatch AI is to recommend movies based on their content, including movie titles and genres.
+The goal of CineMatch AI is to help users discover movies through content-based and personalized recommendations.
 
-The recommendation system uses **TF-IDF Vectorization** to convert movie text into numerical representations and **Cosine Similarity** to identify movies with similar content.
+Its content-based recommendation engine uses **TF-IDF Vectorization** and **Cosine Similarity** to identify movies with similar titles and genres. It also includes **User-Based Collaborative Filtering**, which uses rating patterns from similar MovieLens users to estimate a user's preferences.
 
-The project focuses on understanding the complete machine learning workflow, from raw data processing to recommendation engine development, application development, testing, and deployment.
+The project focuses on the complete machine learning workflow, from raw data processing and feature engineering to recommendation modelling, evaluation, application development, testing, and deployment.
 
 ## 🛠️ Tech Stack
 
@@ -51,9 +51,12 @@ CineMatch-AI/
 │
 ├── app.py
 ├── recommender.py
+├── collaborative_recommender.py
 ├── movie_insights.py
 ├── collection_manager.py
+├── evaluate_collaborative.py
 ├── test_recommender.py
+├── test_collaborative.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
@@ -297,6 +300,27 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Generated a TF-IDF vocabulary of **9,195 features** with the refined tokenizer.
 - Successfully passed all **13 existing automated recommendation tests**.
 
+### Day 13 – Personalized Recommendations with Collaborative Filtering
+
+- Explored the MovieLens `ratings.csv` dataset containing **100,836 ratings**, **610 users**, and **9,724 rated movies**.
+- Examined rating distribution, ratings per user, and missing values; the inspected ratings data contained no missing values.
+- Built a User–Movie Rating Matrix with **610 users and 9,724 movies**.
+- Measured the matrix density at **1.70%** and sparsity at **98.30%**.
+- Implemented user-based collaborative filtering using mean-centered ratings and cosine similarity between users.
+- Identified similar users for a target MovieLens user and used their rating deviations to estimate ratings for movies the target user had not rated.
+- Added a minimum-support threshold and a regularization factor to reduce the influence of weakly supported predictions.
+- Compared minimum-support thresholds of 2, 3, 5, and 10 users. The threshold of 5 was selected as an initial balance between prediction error and coverage.
+- Evaluated the model using an 80:20 train-test split: **80,668 training ratings** and **20,168 test ratings**.
+- At minimum support 5, generated **6,437 predictions** with **31.92% coverage**, MAE **0.6306**, and RMSE **0.8143**.
+- Compared results against a user-average baseline on the same successfully predicted test cases: baseline MAE **0.7330** and RMSE **0.9201**.
+- Created the reusable `collaborative_recommender.py` module with `build_collaborative_model()` and `recommend_for_user()`.
+- Created `evaluate_collaborative.py` to evaluate prediction accuracy and compare support thresholds.
+- Created `test_collaborative.py` with **18 automated test cases** covering matrix shape, similarity properties, recommendation output, support filtering, rating bounds, and input validation.
+- Investigated a zero-vector edge case for User 53. Updated the similarity diagonal test to account for undefined cosine similarity on zero vectors.
+- Successfully passed all **18 collaborative filtering tests** and all **31 combined content-based and collaborative filtering tests**.
+- Integrated a new **For You** page into the Streamlit dashboard with MovieLens User ID selection, similar-user count, minimum support, recommendation count, predicted ratings, and supporting-user counts.
+- Tested personalized recommendations for User 1 and User 2 and verified that the generated recommendation lists differ according to their rating histories.
+
 ## 🔜 Upcoming Development
 
 ### TMDb API Integration
@@ -309,7 +333,7 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 
 ### Future Development
 
-- Add more personalized movie discovery features.
+- Explore hybrid recommendations that combine content-based and collaborative filtering.
 - Improve application performance and user experience.
 - Implement final testing and deployment.
 - Explore user authentication and individual collection management for deployment.
@@ -361,10 +385,28 @@ http://localhost:8501
 
 ### 7. Run Automated Tests
 
-To run the recommendation system tests:
+To run the content-based recommendation tests:
 
 ```bash
 python -m unittest test_recommender.py -v
+```
+
+To run the collaborative filtering tests:
+
+```bash
+python -m unittest test_collaborative.py -v
+```
+
+To run both test suites together:
+
+```bash
+python -m unittest test_recommender.py test_collaborative.py -v
+```
+
+To evaluate collaborative filtering performance:
+
+```bash
+python evaluate_collaborative.py
 ```
 
 ## 🎯 Project Goals
@@ -378,7 +420,9 @@ python -m unittest test_recommender.py -v
 - Implement random movie discovery.
 - Create a persistent personal movie collection.
 - Develop favourites and watchlist management.
-- Explain recommendations using shared genres and TF-IDF text features.
+- Explain content-based recommendations using shared genres and TF-IDF text features.
+- Generate personalized recommendations using user-based collaborative filtering.
+- Evaluate recommendation accuracy using MAE, RMSE, and prediction coverage.
 - Integrate movie metadata and artwork from an approved source.
 - Build a personalized movie discovery experience.
 - Deploy the project and make it accessible online.
