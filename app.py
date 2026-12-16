@@ -1,10 +1,14 @@
 
 import html
 import random
+from pathlib import Path
 
+import pandas as pd
 import streamlit as st
 import recommender
 import collection_manager
+import movie_insights
+import collaborative_recommender
 
 
 # --------------------------------------------------
@@ -264,6 +268,22 @@ def load_recommendation_system():
     return movies, tfidf, tfidf_matrix
 
 
+@st.cache_resource
+def load_collaborative_system():
+    """Load ratings and build the user-based collaborative filtering model."""
+
+    base_dir = Path(__file__).resolve().parent
+    ratings_path = base_dir / "data" / "ratings.csv"
+
+    ratings = pd.read_csv(ratings_path)
+
+    rating_matrix, user_means, user_similarity = (
+        collaborative_recommender.build_collaborative_model(ratings)
+    )
+
+    return rating_matrix, user_means, user_similarity
+
+
 try:
 
     with st.spinner("Loading CineMatch AI..."):
@@ -429,6 +449,7 @@ with st.sidebar:
         "Navigation",
         [
             "🏠 Home",
+            "✨ For You",
             "🔎 Explore",
             "❤️ Favourites",
             "🎭 Genres",
@@ -458,6 +479,194 @@ with st.sidebar:
         "<p class='small-note'>Built with Python & Machine Learning</p>",
         unsafe_allow_html=True
     )
+
+
+# --------------------------------------------------
+# DAY 13 - PERSONALIZED RECOMMENDATIONS PAGE
+# --------------------------------------------------
+
+if selected_page == "✨ For You":
+
+    st.title("✨ For You – Personalized Recommendations")
+
+    st.write(
+        "Discover movies based on the rating patterns of users "
+        "with similar preferences."
+    )
+
+    try:
+        with st.spinner("Loading personalized recommendation model..."):
+            rating_matrix, user_means, user_similarity = (
+                load_collaborative_system()
+            )
+
+    except FileNotFoundError:
+        st.error(
+            "Ratings dataset not found. Please place ratings.csv "
+            "inside the data folder."
+        )
+        st.stop()
+
+    except Exception as error:
+        st.error(
+            f"Unable to load the collaborative filtering model: {error}"
+        )
+        st.stop()
+
+    user_options = [int(user_id) for user_id in rating_matrix.index]
+
+    control_col1, control_col2 = st.columns(2)
+
+    with control_col1:
+        selected_user_id = st.selectbox(
+            "Select MovieLens User ID",
+            user_options,
+            index=0,
+            format_func=lambda user_id: f"User {user_id}",
+            key="personalized_user_id"
+        )
+
+        minimum_support = st.slider(
+            "Minimum similar users who rated a movie",
+            min_value=2,
+            max_value=10,
+            value=5,
+            step=1,
+            key="personalized_min_support"
+        )
+
+    with control_col2:
+        neighbor_count = st.slider(
+            "Number of similar users to consider",
+            min_value=5,
+            max_value=50,
+            value=20,
+            step=5,
+            key="personalized_neighbor_count"
+        )
+
+        recommendation_count = st.selectbox(
+            "Number of recommendations",
+            [5, 10, 15, 20],
+            index=1,
+            key="personalized_top_n"
+        )
+
+    user_rating_count = int(
+        rating_matrix.loc[selected_user_id].count()
+    )
+    user_average_rating = float(
+        user_means.loc[selected_user_id]
+    )
+
+    positive_neighbors = user_similarity.loc[selected_user_id].drop(
+        selected_user_id
+    )
+    positive_neighbors = positive_neighbors[
+        positive_neighbors > 0
+    ].nlargest(neighbor_count)
+
+    metric_col1, metric_col2, metric_col3 = st.columns(3)
+
+    metric_col1.metric(
+        "Movies Rated",
+        user_rating_count
+    )
+    metric_col2.metric(
+        "Average Rating",
+        f"{user_average_rating:.2f} / 5"
+    )
+    metric_col3.metric(
+        "Positive Similar Users",
+        len(positive_neighbors)
+    )
+
+    st.caption(
+        "Recommendations use ratings from similar MovieLens users. "
+        "Predicted ratings are estimates, not actual user ratings."
+    )
+
+    if st.button(
+        "✨ Generate Personalized Recommendations",
+        use_container_width=True,
+        key="generate_personalized_recommendations"
+    ):
+
+        try:
+            with st.spinner("Finding movies that match this user's preferences..."):
+                personalized_results = (
+                    collaborative_recommender.recommend_for_user(
+                        user_id=int(selected_user_id),
+                        rating_matrix=rating_matrix,
+                        user_means=user_means,
+                        user_similarity=user_similarity,
+                        movies=movies,
+                        top_n=int(recommendation_count),
+                        min_support=int(minimum_support),
+                        neighbor_count=int(neighbor_count),
+                        regularization=1.0
+                    )
+                )
+
+            st.session_state["personalized_recommendations"] = personalized_results
+            st.session_state["personalized_results_user_id"] = int(selected_user_id)
+            st.session_state["personalized_results_support"] = int(minimum_support)
+            st.session_state["personalized_results_neighbors"] = int(neighbor_count)
+
+        except Exception as error:
+            st.error(f"Unable to generate recommendations: {error}")
+
+    if (
+        "personalized_recommendations" in st.session_state
+        and st.session_state.get("personalized_results_user_id") == int(selected_user_id)
+    ):
+
+        personalized_results = st.session_state["personalized_recommendations"]
+
+        st.markdown("---")
+        st.subheader(f"🍿 Recommendations for User {selected_user_id}")
+
+        if personalized_results.empty:
+            st.warning(
+                "No recommendations were found with these settings. "
+                "Try lowering the minimum support or increasing the number of similar users."
+            )
+        else:
+            display_results = personalized_results[
+                ["title", "predicted_rating", "similar_users_rated"]
+            ].copy()
+
+            display_results = display_results.rename(
+                columns={
+                    "title": "Movie",
+                    "predicted_rating": "Predicted Rating",
+                    "similar_users_rated": "Similar Users Who Rated It"
+                }
+            )
+
+            display_results["Predicted Rating"] = (
+                display_results["Predicted Rating"].round(3)
+            )
+
+            st.dataframe(
+                display_results,
+                width="stretch",
+                hide_index=True
+            )
+
+            st.caption(
+                f"Using up to {st.session_state['personalized_results_neighbors']} "
+                f"similar users and a minimum support of "
+                f"{st.session_state['personalized_results_support']}. "
+                "Predicted ratings are model estimates and should not be interpreted as guarantees."
+            )
+
+    else:
+        st.info(
+            "Choose a MovieLens user and click Generate Personalized Recommendations."
+        )
+
+    st.stop()
 
 
 # --------------------------------------------------
@@ -1016,6 +1225,36 @@ with main_col:
         unsafe_allow_html=True
     )
 
+    # --------------------------------------------------
+    # DAY 11 - SELECTED MOVIE DETAILS
+    # --------------------------------------------------
+
+    selected_details = movie_insights.get_movie_details(
+        selected_movie,
+        movies
+    )
+
+    if selected_details is not None:
+
+        st.markdown("### 🎞️ Movie Details")
+
+        details_col1, details_col2 = st.columns([0.22, 0.78])
+
+        with details_col1:
+            st.metric("Release Year", selected_details["year"])
+
+        with details_col2:
+            st.markdown("**Genres**")
+
+            if selected_details["genres"]:
+                st.write(" · ".join(selected_details["genres"]))
+            else:
+                st.write("Genre information is unavailable.")
+
+        st.caption(
+            f"MovieLens movie ID: {selected_details['movie_id']}"
+        )
+
     # Recommendation section
 
     st.markdown(
@@ -1061,9 +1300,12 @@ with main_col:
                 "Unable to generate recommendations. Please try again."
             )
 
-    # Display recommendation cards
+    # Display recommendation cards and Day 11 explanations.
 
-    if "last_recommendations" in st.session_state:
+    if (
+        "last_recommendations" in st.session_state
+        and st.session_state.get("last_recommended_movie") == selected_movie
+    ):
 
         recommendations = st.session_state["last_recommendations"]
 
@@ -1081,9 +1323,9 @@ with main_col:
 
             score = float(row["similarity_score"])
 
-            art_class = f"art-{index}"
+            art_class = f"art-{index % 5}"
 
-            with card_columns[index]:
+            with card_columns[index % 5]:
 
                 st.markdown(
                     f"""
@@ -1106,6 +1348,61 @@ with main_col:
             "Match percentages represent content similarity, "
             "not movie ratings or guaranteed personal preferences."
         )
+
+        st.markdown("### 💡 Why These Movies?")
+        st.write(
+            "Open a movie below to see its shared genres and the text "
+            "features that contributed to its content similarity."
+        )
+
+        for _, row in recommendations.iterrows():
+
+            recommendation_title = str(row["title"])
+
+            with st.expander(f"💡 Why is {recommendation_title} recommended?"):
+
+                try:
+                    explanation = movie_insights.explain_recommendation(
+                        selected_movie,
+                        recommendation_title,
+                        movies,
+                        tfidf,
+                        tfidf_matrix,
+                        top_n=5
+                    )
+
+                    if explanation is None:
+                        st.info("No explanation details are available for this movie.")
+                        continue
+
+                    shared_genres = explanation["shared_genres"]
+                    matching_terms = explanation["matching_terms"]
+
+                    st.markdown("**Shared genres**")
+
+                    if shared_genres:
+                        st.write(" · ".join(shared_genres))
+                    else:
+                        st.write("No shared genres were found in the dataset metadata.")
+
+                    st.markdown("**Matching text features**")
+
+                    if matching_terms:
+                        st.write(" · ".join(matching_terms))
+                    else:
+                        st.write("No shared text features were found.")
+
+                    st.caption(
+                        "These terms are shared TF-IDF features from movie titles "
+                        "and genres. They indicate text similarity, not plot or "
+                        "story equivalence."
+                    )
+
+                except Exception:
+                    st.warning(
+                        "Could not generate the explanation for this movie. "
+                        "Please check movie_insights.py."
+                    )
 
     else:
 
