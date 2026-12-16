@@ -23,6 +23,7 @@ The project focuses on understanding the complete machine learning workflow, fro
 - **Machine Learning:** Scikit-learn
 - **Data Visualization:** Matplotlib, Seaborn
 - **Web Application:** Streamlit
+- **Database:** SQLite
 - **Development Environment:** Jupyter Notebook, VS Code
 - **Testing:** Python unittest
 - **Version Control:** Git and GitHub
@@ -40,19 +41,23 @@ CineMatch-AI/
 ├── data/
 │   └── README.txt
 │
+├── database/
+│   └── cinematch.db          (Created locally)
+│
 ├── notebooks/
 │   ├── 01_data_exploration.ipynb
 │   └── 02_data_preprocessing.ipynb
 │
 ├── app.py
 ├── recommender.py
+├── collection_manager.py
 ├── test_recommender.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
 ```
 
-**Note:** The MovieLens CSV dataset files are stored locally and excluded from this Git repository through `.gitignore`.
+**Note:** The MovieLens CSV dataset files and local SQLite database are excluded from this Git repository through `.gitignore`. The SQLite database is automatically created when the application initializes.
 
 ## 📊 Dataset
 
@@ -232,6 +237,33 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Requested clarification about using TMDb posters, backdrops, and metadata in a non-commercial machine learning movie recommendation project.
 - TMDb API integration is currently pending clarification from the support team.
 
+### Day 10 – Favourites, My Collection and SQLite Database
+
+- Created a reusable `collection_manager.py` Python module.
+- Integrated SQLite database storage for managing personal movie collections.
+- Automatically initialized the local SQLite database.
+- Created the `movie_collection` table with movie ID, title, genres, release year, favourite status, and added date.
+- Implemented the `add_movie()` function to save movies.
+- Implemented the `get_collection()` function to retrieve saved movies.
+- Implemented the `get_favorites()` function to retrieve favourite movies.
+- Implemented the `get_movie()` function to check saved movie details.
+- Implemented the `set_favorite()` function to update favourite status.
+- Implemented the `remove_movie()` function to delete movies from the collection.
+- Added duplicate movie protection using the movie ID as the primary key.
+- Integrated the Add to Favourites button into the Home dashboard.
+- Added the Add to My Collection functionality.
+- Developed the Favourites page to display and manage favourite movies.
+- Developed the My Collection page to display saved movies.
+- Added Remove Favourite and Remove Movie actions.
+- Implemented persistent SQLite storage.
+- Verified that saved movies remain available after restarting the Streamlit application.
+- Tested adding, favouriting, unfavouriting, and removing movies.
+- Verified that favourite and collection counts update correctly.
+- Verified that movies can exist in My Collection without being marked as favourites.
+- Updated `.gitignore` to exclude local SQLite database files and Streamlit secrets.
+- Successfully passed all **13 existing automated recommendation tests**.
+- Successfully pushed the Day 10 implementation to GitHub.
+
 ## 🔜 Upcoming Development
 
 ### TMDb API Integration
@@ -240,15 +272,15 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Retrieve movie posters and backdrops using an approved image source.
 - Fetch additional movie information.
 - Securely manage API credentials if an external API is approved.
-- Replace gradient placeholder designs with real movie artwork.
+- Replace gradient placeholder designs with approved movie artwork.
 
 ### Future Development
 
-- Implement Favourites and personal Watchlist functionality.
 - Add detailed movie information and recommendation explanations.
 - Add more personalized movie discovery features.
 - Improve application performance and user experience.
-- Perform final testing and deploy the application.
+- Implement final testing and deployment.
+- Explore user authentication and individual collection management for deployment.
 
 ## ⚙️ Installation and Setup
 
@@ -312,6 +344,8 @@ python -m unittest test_recommender.py -v
 - Develop an interactive application using Streamlit.
 - Build movie search and filtering functionality.
 - Implement random movie discovery.
+- Create a persistent personal movie collection.
+- Develop favourites and watchlist management.
 - Integrate movie metadata and artwork from an approved source.
 - Build a personalized movie discovery experience.
 - Deploy the project and make it accessible online.
