@@ -101,6 +101,36 @@ CineMatch-AI/
 ├── day16_v3_v6_paired_user_results.csv
 ├── day16_v3_v6_bootstrap_summary.csv
 │
+├── hybrid_recommender_v3.py
+├── evaluate_hybrid_v3.py
+├── test_hybrid_v3.py
+├── diagnose_day17_hybrid.py
+├── evaluate_hybrid_v3_shortlist.py
+├── hybrid_rank_fusion.py
+├── evaluate_day17_rank_fusion.py
+├── test_hybrid_rank_fusion.py
+├── evaluate_day17_multisplit.py
+│
+├── day17_hybrid_v3_comparison.csv
+├── day17_hybrid_paired_user_metrics.csv
+├── day17_hybrid_bootstrap_summary.csv
+├── day17_hybrid_overlap_summary.csv
+├── day17_content_score_diagnostics.csv
+├── day17_candidate_signal_diagnostics.csv
+├── day17_hybrid_final_score_diagnostics.csv
+├── day17_shortlist_comparison.csv
+├── day17_shortlist_user_metrics.csv
+├── day17_shortlist_candidate_diagnostics.csv
+├── day17_rank_fusion_comparison.csv
+├── day17_rank_fusion_paired_users.csv
+├── day17_rank_fusion_bootstrap.csv
+├── day17_rank_fusion_overlap.csv
+├── day17_multisplit_split_results.csv
+├── day17_multisplit_model_summary.csv
+├── day17_multisplit_paired_user_metrics.csv
+├── day17_multisplit_bootstrap_summary.csv
+├── day17_multisplit_candidate_diagnostics.csv
+│
 ├── test_recommender.py
 ├── test_collaborative.py
 ├── test_hybrid.py
@@ -464,6 +494,58 @@ The following table reports the mean of the five split-level metrics. Standard d
 - These experiments use MovieLens movie metadata to build content features and held-out user ratings to evaluate recommendation relevance. They are offline experiments and do not establish real-world user satisfaction or generalization to other datasets.
 - **Model decision:** retain the original content recommender in the production application. Keep V3 as the leading experimental candidate for further testing. Do not change the production hybrid weights based on these content-only experiments.
 
+### Day 17 – Hybrid Recommendation Experiments and Validation
+
+- Created a separate experimental `hybrid_recommender_v3.py` module to combine the Day 16 V3 title/genre content model with user-based collaborative filtering. The production `hybrid_recommender.py`, `recommender.py`, and `app.py` were not modified.
+- Implemented candidate-union ranking and available-signal weighted scoring. Missing collaborative predictions remain unavailable rather than being replaced with artificial user-average estimates.
+- Used the Day 16 V3 configuration of **50% title TF-IDF / 50% genre TF-IDF** for the initial V3 hybrid experiments.
+- Created `test_hybrid_v3.py` with **11 focused automated tests** covering weighted scoring, candidate union, missing signals, selected/already-rated movie exclusions, endpoint weights, sorting, duplicate handling, and input validation. All 11 tests passed.
+- Created `evaluate_hybrid_v3.py` to compare the original content model, V3 content model, collaborative filtering, and original/V3 hybrid weight combinations on the same per-user 80:20 split.
+- Evaluated **600 eligible users** using random state **42**, with **80,419 training ratings**, **20,417 test ratings**, relevance threshold **4.0**, and ranking cutoff **10 recommendations**.
+- The initial full-catalogue experiment produced the following results:
+
+#### Day 17 – Initial Full-Catalogue Hybrid Comparison
+
+| Model | Precision@10 | Recall@10 | NDCG@10 | Catalog Coverage (%) |
+|---|---:|---:|---:|---:|
+| Collaborative Filtering | **0.1548** | **0.1339** | **0.1975** | 3.7569 |
+| Original Hybrid (25% / 75%) | 0.1480 | 0.1289 | 0.1814 | 8.3042 |
+| V3 Hybrid (25% / 75%) | 0.1230 | 0.1137 | 0.1517 | 13.2416 |
+| Original Hybrid (50% / 50%) | 0.1110 | 0.1022 | 0.1243 | 15.7155 |
+| V3 Hybrid (50% / 50%) | 0.0645 | 0.0553 | 0.0822 | 22.4184 |
+| Original Hybrid (75% / 25%) | 0.0443 | 0.0447 | 0.0493 | 23.9068 |
+| V3 Hybrid (75% / 25%) | 0.0258 | 0.0216 | 0.0355 | 26.8220 |
+| V3 Content-Based (50% title / 50% genre) | 0.0070 | 0.0056 | 0.0112 | 26.4627 |
+| Original Content-Based | 0.0068 | 0.0071 | 0.0107 | 24.7075 |
+
+- The diagnostic script `diagnose_day17_hybrid.py` investigated content-score distributions, candidate overlap, paired per-user performance, and user-cluster bootstrap intervals using **10,000 iterations**.
+- The full-catalogue diagnostic revealed that requesting nearly all movies as content candidates caused every collaborative candidate to overlap with the content list. On average, the original content list contained **9,603.28** candidates and the collaborative list contained **87.69** candidates; there were **0 collaborative-only candidates**. This meant the intended union was not functioning as a meaningful shortlist union.
+- The diagnostic also showed different raw score distributions. Across all candidates, mean content similarity was **0.02510** for the original model and **0.09626** for V3. Among each model's top 10 content candidates, the mean scores were **0.35731** and **0.53409**, respectively. This motivated a controlled candidate-shortlist experiment rather than immediate production changes.
+- Created `evaluate_hybrid_v3_shortlist.py` to compare actual Top-100, Top-250, Top-500, and Top-1,000 content shortlists, each combined with the same collaborative candidate list for a given user.
+- At the **Top-100** shortlist, the original hybrid achieved NDCG@10 **0.1895**, while V3 hybrid achieved **0.1882**. Collaborative Filtering remained highest at **0.1975**. The V3 hybrid had higher catalog coverage (**6.3847%**) than the original hybrid (**5.2967%**).
+- The candidate diagnostics confirmed that the shortlist produced a real union. At Top-100, the original configuration averaged **98.08 content-only**, **85.76 collaborative-only**, and **1.92 shared** candidates per user. V3 averaged **98.33 content-only**, **86.02 collaborative-only**, and **1.67 shared** candidates.
+- Tested raw-score fusion against percentile-rank fusion using `hybrid_rank_fusion.py`, `evaluate_day17_rank_fusion.py`, and `test_hybrid_rank_fusion.py`. The evaluation used Top-100 content shortlists, the same collaborative candidates, and content weights of 25%, 50%, and 75%.
+- Raw-score fusion retained stronger ranking results than percentile-rank fusion. At Top-100, raw Original Hybrid achieved NDCG@10 **0.1895** and raw V3 Hybrid achieved **0.1882**. Percentile-rank fusion achieved NDCG@10 **0.1179** for Original and **0.1378** for V3 at the 25% / 75% setting. Percentile fusion increased catalog coverage but substantially reduced ranking quality in this setup, so it was not selected.
+- For raw-score fusion, paired bootstrap comparisons of V3 minus Original Hybrid had NDCG@10 differences of **-0.00122**, **-0.00159**, and **-0.00159** at 25%, 50%, and 75% content weights. Their respective 95% confidence intervals included zero, so these single-split comparisons were inconclusive.
+- Created `evaluate_day17_multisplit.py` to validate the Top-100 raw-score 25% content / 75% collaborative configuration over five random states: **42, 2026, 7, 21, and 100**. Both hybrid models used the same user, seed-movie, and collaborative candidate setup within each split.
+- The five-split experiment evaluated **600, 600, 600, 604, and 602 users**, respectively. The paired user-cluster bootstrap aggregated repeated observations across the splits for **609 users** and used **10,000 iterations**.
+
+#### Day 17 – Five-Split Raw Hybrid Validation
+
+The following values are the mean of the five split-level metrics. Standard deviations are shown for the split-level results.
+
+| Model | Precision@10 Mean | Precision@10 Std | Recall@10 Mean | Recall@10 Std | NDCG@10 Mean | NDCG@10 Std | Catalog Coverage (%) Mean |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Collaborative Filtering | **0.14603** | 0.00940 | **0.13291** | 0.00846 | **0.18966** | 0.01248 | 3.68507 |
+| Original Hybrid (Top 100, 25/75) | 0.14138 | 0.00896 | 0.12817 | 0.00903 | 0.18072 | 0.01119 | 5.19195 |
+| V3 Hybrid (Top 100, 25/75) | 0.14071 | 0.00898 | 0.12727 | 0.00824 | 0.17990 | 0.01257 | **6.22665** |
+
+- In the five-split paired user-cluster bootstrap, the V3-minus-original hybrid NDCG@10 difference was **-0.00092**, with a 95% confidence interval of **(-0.00250, 0.00065)**. The interval includes zero; a consistent ranking-quality difference between the two hybrids was not established.
+- The original-hybrid-minus-collaborative NDCG@10 difference was **-0.00890**, with a 95% confidence interval of **(-0.01085, -0.00697)**. Collaborative Filtering had stronger ranking quality under this evaluation protocol.
+- V3 Hybrid had higher mean catalog coverage (**6.22665%**) than Original Hybrid (**5.19195%**), while their mean NDCG@10 values were very close. This is a ranking-quality versus catalogue-coverage trade-off, not evidence that V3 improves user satisfaction.
+- The five random states are repeated holdout splits of the same MovieLens dataset, not five independent datasets. The bootstrap resamples users after aggregating their repeated split observations; inference remains conditional on this dataset and the selected splits.
+- **Day 17 model decision:** retain Collaborative Filtering as the best-ranking model in this evaluation and Original Hybrid 25/75 as the preferred hybrid baseline. Keep V3 Hybrid as an experimental alternative for catalogue discovery, but do not integrate it into production. Percentile-rank fusion was not selected. Production application files remained unchanged.
+
 ## 🔜 Upcoming Development
 
 ### TMDb API Integration
@@ -478,7 +560,8 @@ The following table reports the mean of the five split-level metrics. Standard d
 
 - Continue investigating content-based ranking improvements, including further validation of the V3 title/genre model on additional datasets or evaluation protocols.
 - Explore additional offline ranking experiments and validation splits, with careful separation of model selection and final evaluation data.
-- Review whether the experimental V3 content model provides a useful benefit when combined with collaborative filtering; do not change hybrid weights without a new hybrid evaluation.
+- Continue validating the experimental V3 content and hybrid models on additional datasets or evaluation protocols; Day 17 did not establish a ranking-quality improvement over the original hybrid.
+- Explore user-profile and multi-seed personalization experiments separately from the production application.
 - Review and polish the Streamlit Hybrid page using the updated available-signal scoring behavior.
 - Improve application performance and user experience.
 - Implement final testing and deployment.
@@ -600,6 +683,33 @@ python evaluate_v3_vs_v6_paired.py
 ```
 
 These Day 16 scripts are experimental evaluation tools. They do not replace the production recommender or automatically change the application's hybrid weights.
+
+### 9. Run Day 17 Hybrid Experiments
+
+The Day 17 scripts evaluate experimental V3 hybrid recommendations, shortlist candidate generation, raw-score versus percentile-rank fusion, and five-split validation. They use the MovieLens CSV files in `data/`.
+
+```bash
+# V3 hybrid focused tests and initial evaluation
+python -m unittest test_hybrid_v3 -v
+python evaluate_hybrid_v3.py
+
+# Diagnose score distributions and candidate overlap
+python diagnose_day17_hybrid.py
+
+# Compare real content shortlists with collaborative candidates
+python evaluate_hybrid_v3_shortlist.py
+
+# Raw-score versus percentile-rank fusion
+python -m unittest test_hybrid_rank_fusion -v
+python evaluate_day17_rank_fusion.py
+
+# Five-split raw-score validation
+python evaluate_day17_multisplit.py
+```
+
+Day 17 output files include the comparison, paired-user, bootstrap, overlap, content-score, candidate-composition, and multi-split result CSVs listed in the Project Structure section.
+
+**Day 17 experiment note:** These files are offline experimental tools. They do not replace the production `hybrid_recommender.py`, `recommender.py`, or `app.py`. The Day 17 results did not justify integrating V3 Hybrid or percentile-rank fusion into the production application.
 
 ## 🎯 Project Goals
 
