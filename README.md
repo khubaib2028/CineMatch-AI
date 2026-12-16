@@ -14,7 +14,7 @@ The goal of CineMatch AI is to recommend movies based on their content, includin
 
 The recommendation system uses **TF-IDF Vectorization** to convert movie text into numerical representations and **Cosine Similarity** to identify movies with similar content.
 
-The project focuses on understanding the complete machine learning workflow, from raw data processing to recommendation engine development, application development, and deployment.
+The project focuses on understanding the complete machine learning workflow, from raw data processing to recommendation engine development, application development, testing, and deployment.
 
 ## 🛠️ Tech Stack
 
@@ -24,12 +24,18 @@ The project focuses on understanding the complete machine learning workflow, fro
 - **Data Visualization:** Matplotlib, Seaborn
 - **Web Application:** Streamlit
 - **Development Environment:** Jupyter Notebook, VS Code
+- **Testing:** Python unittest
 - **Version Control:** Git and GitHub
 
 ## 📂 Project Structure
 
 ```text
 CineMatch-AI/
+│
+├── .streamlit/
+│   └── config.toml
+│
+├── assets/
 │
 ├── data/
 │   └── README.txt
@@ -174,15 +180,45 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Tested the application using `Toy Story (1995)` and `Jumanji (1995)`.
 - Successfully passed all **13 automated tests**.
 
+### Day 8 – Premium Dashboard UI Redesign
+
+- Redesigned the Streamlit application with a premium dark-themed movie discovery dashboard.
+- Created a custom Streamlit theme using `.streamlit/config.toml`.
+- Applied a dark navy background with cyan and turquoise accent colors.
+- Implemented a modern left sidebar navigation.
+- Added Home, Explore, Favourites, Genres, and My Collection navigation sections.
+- Redesigned the main dashboard header with CineMatch AI branding.
+- Fixed welcome header text clipping and spacing issues.
+- Created a featured movie discovery hero banner.
+- Added a movie selection dropdown.
+- Implemented a right-side Categories panel with genre selection.
+- Displayed genre-based movie collections.
+- Redesigned the recommendation section with five individual movie cards.
+- Added gradient-based placeholder poster designs.
+- Displayed similarity match percentages on recommendation cards.
+- Improved the Get Recommendations button with bold text, better contrast, and hover effects.
+- Improved the overall layout, spacing, and user experience.
+- Preserved the existing TF-IDF and Cosine Similarity recommendation engine.
+- Successfully tested recommendations using `Toy Story (1995)`.
+- Verified that all **13 automated tests passed**.
+- Successfully pushed the redesigned dashboard to GitHub.
+
 ## 🔜 Upcoming Development
 
-- Redesign the Streamlit interface with a premium dark-themed movie discovery dashboard.
-- Add a sidebar with Home, Explore, Favourites, Genres, and My Collection sections.
-- Integrate the TMDb API for movie posters, backdrops, and additional movie information.
+### Day 9 – TMDb API Integration
+
+- Connect CineMatch AI with The Movie Database (TMDb) API.
+- Retrieve real movie posters and backdrop images.
+- Fetch additional movie information.
+- Securely manage API credentials using Streamlit secrets.
+- Replace gradient placeholder designs with actual movie posters.
+
+### Future Development
+
 - Implement movie search and genre filters.
 - Add popular and personalized movie discovery sections.
 - Implement a Surprise Me feature.
-- Develop Favourites and Watchlist functionality.
+- Develop Favourites and personal Watchlist functionality.
 - Add detailed movie information and recommendation explanations.
 - Improve application performance and user experience.
 - Perform final testing and deploy the application.
@@ -248,6 +284,7 @@ python -m unittest test_recommender.py -v
 - Implement similarity-based recommendations.
 - Develop an interactive application using Streamlit.
 - Integrate movie metadata and posters.
+- Build a personalized movie discovery experience.
 - Deploy the project and make it accessible online.
 
 ## 👨‍💻 Author
