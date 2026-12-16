@@ -59,6 +59,48 @@ CineMatch-AI/
 ├── evaluate_hybrid.py
 ├── hybrid_evaluation_results.csv
 ├── day15_model_comparison.csv
+│
+├── content_recommender_v2.py
+├── content_recommender_v3.py
+├── content_recommender_v4.py
+├── content_recommender_v5.py
+├── content_recommender_v6.py
+│
+├── test_content_v2.py
+├── test_content_v3.py
+├── test_content_v4.py
+├── test_content_v5.py
+├── test_content_v6.py
+│
+├── evaluate_content_v2.py
+├── evaluate_content_v3.py
+├── evaluate_content_v3_validation.py
+├── evaluate_content_v3_multisplit.py
+├── evaluate_content_v3_paired.py
+├── evaluate_content_v4_multisplit.py
+├── evaluate_content_v5_multisplit.py
+├── evaluate_content_v6_multisplit.py
+├── evaluate_v3_vs_v6_paired.py
+│
+├── day16_content_comparison.csv
+├── day16_content_weight_comparison.csv
+├── day16_title_genre_comparison.csv
+├── day16_content_v3_validation.csv
+├── day16_content_v3_multisplit.csv
+├── day16_content_v3_multisplit_summary.csv
+├── day16_content_v3_paired_split_results.csv
+├── day16_content_v3_paired_user_results.csv
+├── day16_content_v3_bootstrap_summary.csv
+├── day16_content_v4_multisplit.csv
+├── day16_content_v4_summary.csv
+├── day16_content_v5_multisplit.csv
+├── day16_content_v5_summary.csv
+├── day16_content_v6_multisplit.csv
+├── day16_content_v6_summary.csv
+├── day16_v3_v6_paired_split_results.csv
+├── day16_v3_v6_paired_user_results.csv
+├── day16_v3_v6_bootstrap_summary.csv
+│
 ├── test_recommender.py
 ├── test_collaborative.py
 ├── test_hybrid.py
@@ -381,6 +423,47 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 
 **Evaluation methodology note:** Day 14 used an intersection of Content-Based and Collaborative Filtering candidates, while Day 15 uses independent base candidate lists and a union for hybrid ranking. Therefore, Day 14 and Day 15 metrics are based on different candidate-generation methods and should not be compared as though they came from the same experiment. Day 15 is the updated independent model comparison. The results are from one deterministic train-test split and do not establish statistical significance.
 
+### Day 16 – Content-Based Recommendation Experiments and Evaluation
+
+- Investigated the existing content-based recommendation pipeline, which uses movie title and genre text, TF-IDF vectorization, and cosine similarity.
+- Analysed the MovieLens `tags.csv` file: **3,683 tag records** covered **1,572 movies (16.14% of the 9,742-movie catalogue)** before cleaning.
+- Examined tag distribution: an average of **2.34 tag records per tagged movie**, a median of **1**, and a maximum of **181** tags for one movie. Identified **104 duplicate movie-tag records**.
+- Built an experimental tag-enhanced model, `content_recommender_v2.py`, using separate metadata and tag TF-IDF features. Removed duplicate movie-tag pairs and the non-descriptive `in netflix queue` tag. After cleaning, **1,463 movies** had usable tags and the tag vocabulary contained **1,743 features**.
+- Compared the original content baseline with the tag-enhanced V2 model on a per-user 80:20 split of **600 eligible users**. At 30% tag weight, V2 achieved Precision@10 **0.0072**, Recall@10 **0.0076**, and NDCG@10 **0.0106**, compared with baseline values of **0.0068**, **0.0071**, and **0.0107**, respectively.
+- Tested tag weights of 10%, 20%, 30%, 40%, and 50%. The original baseline retained the highest NDCG@10 (**0.0107**); the 30% tag setting achieved the highest Recall@10 (**0.0076**), while 40% and 50% achieved the highest Precision@10 (**0.0073**). The tag-enhanced model was therefore retained as an experiment rather than integrated into the application.
+- Developed `content_recommender_v3.py`, which builds separate title and genre TF-IDF matrices and combines their cosine similarities using configurable weights.
+- Compared title/genre weights of 100/0, 90/10, 80/20, 70/30, 60/40, 50/50, and 30/70 on the initial split (random state 42). V3 at **50% title / 50% genre** achieved NDCG@10 **0.0112**, compared with **0.0107** for the original baseline on that split.
+- Performed a separate validation using random state 2026. On this split, the original baseline achieved NDCG@10 **0.0112**, while V3 50/50 achieved **0.0104**. This showed that the initial single-split improvement did not reproduce on every split.
+- Ran a five-split comparison using random states **42, 2026, 7, 21, and 100**, with the same per-user 80:20 split procedure, relevance threshold of 4.0, and ranking cutoff of 10. Across the five split-level results, V3 50/50 achieved mean Precision@10 **0.0074**, Recall@10 **0.0073**, and NDCG@10 **0.0115** (NDCG standard deviation **0.0012**). The original baseline achieved **0.0067**, **0.0069**, and **0.0105** (NDCG standard deviation **0.0013**), respectively.
+- Conducted a paired user-level bootstrap comparison between the original baseline and V3 across the five splits. The analysis aggregated each user's paired observations across the splits in which that user was evaluated, resulting in **609 users** and **10,000 bootstrap iterations**. Mean user-level NDCG@10 was **0.010585** for the baseline and **0.011605** for V3. The V3-minus-baseline mean difference was **0.001019**, with a 95% bootstrap confidence interval of **(-0.000111, 0.002189)**. Since the interval includes zero, the result is **inconclusive** and does not establish a statistically significant improvement.
+- Developed `content_recommender_v4.py` to compare title cosine similarity with binary genre Jaccard similarity. Across the same five random states, V4 achieved mean NDCG@10 **0.0106**, below V3's **0.0115**. V4 was not selected.
+- Developed `content_recommender_v5.py` to test title TF-IDF with unigrams and bigrams, while retaining genre cosine similarity. The title vocabulary increased to **25,441 features**. Across five splits, V5 achieved mean NDCG@10 **0.0106**, below V3's **0.0115**. The bigram experiment was not selected for integration.
+- Developed `content_recommender_v6.py` to test character-level title TF-IDF using character n-grams of length 3–5, combined with genre cosine similarity. The character vocabulary contained **64,513 features**. Across five splits, V6 achieved mean NDCG@10 **0.0109**, below V3's **0.0115**, but increased mean catalog coverage to **32.30%**, compared with **26.02%** for V3.
+- Conducted a paired user-level bootstrap comparison between V3 and V6 across the same five random states. For **609 users** and **10,000 bootstrap iterations**, mean user-level NDCG@10 was **0.011605** for V3 and **0.011007** for V6. The V3-minus-V6 difference was **0.000598**, with a 95% bootstrap confidence interval of **(-0.000164, 0.001361)**. The interval includes zero, so this comparison is also **inconclusive**.
+- In the V3-versus-V6 paired user summary, V3 had higher average NDCG for **81 users**, V6 had higher average NDCG for **47 users**, and **481 users** had equal average NDCG across their evaluated splits.
+- Preserved the existing `recommender.py`, `app.py`, and `hybrid_recommender.py` as the production application components. V2–V6 remain separate experimental modules; no Day 16 content model has been integrated into the main application.
+
+#### Day 16 – Five-Split Content Model Comparison
+
+The following table reports the mean of the five split-level metrics. Standard deviation is shown for NDCG@10.
+
+| Model | Precision@10 Mean | Recall@10 Mean | NDCG@10 Mean | NDCG@10 Std | Catalog Coverage (%) Mean |
+|---|---:|---:|---:|---:|---:|
+| Original Content Baseline | 0.0067 | 0.0069 | 0.0105 | 0.0013 | 24.9723 |
+| V3 – Word TF-IDF + Genre Cosine | **0.0074** | **0.0073** | **0.0115** | 0.0012 | 26.0234 |
+| V4 – Word TF-IDF + Genre Jaccard | 0.0072 | 0.0070 | 0.0106 | 0.0011 | 25.0565 |
+| V5 – Unigrams/Bigrams + Genre Cosine | 0.0068 | 0.0070 | 0.0106 | **0.0009** | 25.0072 |
+| V6 – Character TF-IDF + Genre Cosine | 0.0066 | 0.0068 | 0.0109 | 0.0013 | **32.3034** |
+
+**Day 16 evaluation notes:**
+
+- V3 produced the highest mean Precision@10, Recall@10, and NDCG@10 among the tested content models in the five-split comparison. Its mean NDCG@10 was approximately **9.5% higher** than the original baseline's five-split mean.
+- V6 produced the highest catalog coverage, illustrating a ranking-quality versus catalogue-diversity trade-off.
+- The paired bootstrap confidence intervals for V3 versus the original baseline and V3 versus V6 both included zero. The observed mean differences are therefore not statistically conclusive under these user-cluster bootstrap analyses.
+- The five random states are repeated holdout splits of the same MovieLens dataset, not five independent datasets. The bootstrap resamples users while keeping each user's repeated split observations together; its inference is conditional on the selected splits and this dataset.
+- These experiments use MovieLens movie metadata to build content features and held-out user ratings to evaluate recommendation relevance. They are offline experiments and do not establish real-world user satisfaction or generalization to other datasets.
+- **Model decision:** retain the original content recommender in the production application. Keep V3 as the leading experimental candidate for further testing. Do not change the production hybrid weights based on these content-only experiments.
+
 ## 🔜 Upcoming Development
 
 ### TMDb API Integration
@@ -393,8 +476,9 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 
 ### Future Development
 
-- Investigate improvements to content-based ranking and evaluate the effect on hybrid recommendation quality.
-- Explore additional offline ranking experiments and validation splits.
+- Continue investigating content-based ranking improvements, including further validation of the V3 title/genre model on additional datasets or evaluation protocols.
+- Explore additional offline ranking experiments and validation splits, with careful separation of model selection and final evaluation data.
+- Review whether the experimental V3 content model provides a useful benefit when combined with collaborative filtering; do not change hybrid weights without a new hybrid evaluation.
 - Review and polish the Streamlit Hybrid page using the updated available-signal scoring behavior.
 - Improve application performance and user experience.
 - Implement final testing and deployment.
@@ -483,7 +567,39 @@ To run all recommendation test suites:
 python -m unittest discover -v
 ```
 
-The current project test suite contains 50 tests across the content-based, collaborative, and hybrid recommendation modules.
+The current project test suite contains 50 tests across the production content-based, collaborative, and hybrid recommendation modules.
+
+### 8. Run Day 16 Content-Based Experiments
+
+The following scripts reproduce the experimental content-model comparisons. They require the MovieLens CSV files in `data/`.
+
+```bash
+# Tag-enhanced model and tag-weight experiments
+python test_content_v2.py
+python evaluate_content_v2.py
+
+# Separate title and genre TF-IDF model
+python test_content_v3.py
+python evaluate_content_v3.py
+python evaluate_content_v3_validation.py
+python evaluate_content_v3_multisplit.py
+python evaluate_content_v3_paired.py
+
+# Genre Jaccard experiment
+python test_content_v4.py
+python evaluate_content_v4_multisplit.py
+
+# Title bigram experiment
+python test_content_v5.py
+python evaluate_content_v5_multisplit.py
+
+# Character-level title TF-IDF experiment
+python test_content_v6.py
+python evaluate_content_v6_multisplit.py
+python evaluate_v3_vs_v6_paired.py
+```
+
+These Day 16 scripts are experimental evaluation tools. They do not replace the production recommender or automatically change the application's hybrid weights.
 
 ## 🎯 Project Goals
 
