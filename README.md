@@ -203,23 +203,50 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Verified that all **13 automated tests passed**.
 - Successfully pushed the redesigned dashboard to GitHub.
 
+### Day 9 – Movie Discovery, Search and Surprise Me
+
+- Implemented a dedicated Explore Movies page.
+- Added movie title search functionality.
+- Implemented genre-based movie filtering.
+- Added release year filtering.
+- Enabled combined title search, genre, and release year filters.
+- Displayed filtered movie results with titles, release years, and genres.
+- Added a Movies Found counter to display matching results.
+- Tested movie search using `Toy Story`.
+- Successfully tested the Comedy genre filter.
+- Successfully tested the 1995 release year filter.
+- Verified combined filters using `Toy Story`, Comedy, and 1995.
+- Implemented the **Surprise Me** feature using Python's built-in `random` module.
+- Added random movie selection from the MovieLens dataset.
+- Integrated random movie selection with the Home page movie dropdown.
+- Added automatic clearing of previous recommendations when a random movie is selected.
+- Successfully generated five movie recommendations for randomly selected movies.
+- Tested the feature using `Macbeth (1971)` and `Hitman: Agent 47 (2015)`.
+- Verified that the recommendation system successfully generates five similar movies after random selection.
+- Ran all **13 automated tests** successfully.
+- Successfully pushed the Explore and Surprise Me features to GitHub.
+
+**Additional Update – TMDb API Permission Clarification**
+
+- Created a support discussion in the TMDb API Support forum.
+- Requested clarification about using TMDb posters, backdrops, and metadata in a non-commercial machine learning movie recommendation project.
+- TMDb API integration is currently pending clarification from the support team.
+
 ## 🔜 Upcoming Development
 
-### Day 9 – TMDb API Integration
+### TMDb API Integration
 
-- Connect CineMatch AI with The Movie Database (TMDb) API.
-- Retrieve real movie posters and backdrop images.
+- Proceed with TMDb API integration after receiving usage clarification.
+- Retrieve movie posters and backdrops using an approved image source.
 - Fetch additional movie information.
-- Securely manage API credentials using Streamlit secrets.
-- Replace gradient placeholder designs with actual movie posters.
+- Securely manage API credentials if an external API is approved.
+- Replace gradient placeholder designs with real movie artwork.
 
 ### Future Development
 
-- Implement movie search and genre filters.
-- Add popular and personalized movie discovery sections.
-- Implement a Surprise Me feature.
-- Develop Favourites and personal Watchlist functionality.
+- Implement Favourites and personal Watchlist functionality.
 - Add detailed movie information and recommendation explanations.
+- Add more personalized movie discovery features.
 - Improve application performance and user experience.
 - Perform final testing and deploy the application.
 
@@ -283,7 +310,9 @@ python -m unittest test_recommender.py -v
 - Apply NLP and text vectorization techniques.
 - Implement similarity-based recommendations.
 - Develop an interactive application using Streamlit.
-- Integrate movie metadata and posters.
+- Build movie search and filtering functionality.
+- Implement random movie discovery.
+- Integrate movie metadata and artwork from an approved source.
 - Build a personalized movie discovery experience.
 - Deploy the project and make it accessible online.
 
