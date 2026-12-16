@@ -1,3 +1,4 @@
+
 # 🎬 CineMatch AI
 
 **AI-Powered Movie Recommendation System**
@@ -50,6 +51,7 @@ CineMatch-AI/
 │
 ├── app.py
 ├── recommender.py
+├── movie_insights.py
 ├── collection_manager.py
 ├── test_recommender.py
 ├── requirements.txt
@@ -264,6 +266,22 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Successfully passed all **13 existing automated recommendation tests**.
 - Successfully pushed the Day 10 implementation to GitHub.
 
+### Day 11 – Movie Details and Explainable Recommendations
+
+- Created a reusable `movie_insights.py` module for movie metadata and recommendation explanations.
+- Implemented `get_movie_details()` to retrieve a movie's MovieLens ID, title, release year, and genres.
+- Implemented `explain_recommendation()` to compare a selected movie with each recommended movie.
+- Identified shared genres between the selected movie and recommended movies.
+- Extracted shared TF-IDF vocabulary terms and ranked them by their combined TF-IDF weights.
+- Integrated the Movie Details section into the Home dashboard.
+- Displayed the selected movie's release year, genres, and MovieLens movie ID.
+- Added a **Why These Movies?** section with an expandable explanation for each recommendation.
+- Displayed shared genres and matching text features for each recommended movie.
+- Clarified that matching TF-IDF terms indicate text similarity, not plot or story equivalence.
+- Successfully tested the feature using `Toy Story (1995)` and `Toy Story 2 (1999)`.
+- Verified the five recommendation cards and their content similarity scores in the Streamlit application.
+- Preserved the existing Home, Explore, Favourites, Genres, and My Collection features.
+
 ## 🔜 Upcoming Development
 
 ### TMDb API Integration
@@ -276,7 +294,6 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 
 ### Future Development
 
-- Add detailed movie information and recommendation explanations.
 - Add more personalized movie discovery features.
 - Improve application performance and user experience.
 - Implement final testing and deployment.
@@ -346,6 +363,7 @@ python -m unittest test_recommender.py -v
 - Implement random movie discovery.
 - Create a persistent personal movie collection.
 - Develop favourites and watchlist management.
+- Explain recommendations using shared genres and TF-IDF text features.
 - Integrate movie metadata and artwork from an approved source.
 - Build a personalized movie discovery experience.
 - Deploy the project and make it accessible online.
