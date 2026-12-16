@@ -13,7 +13,9 @@ from sklearn.metrics.pairwise import cosine_similarity
 print("All libraries imported successfully!")
 
 
-# Load and preprocess movie dataset
+# --------------------------------------------------
+# LOAD AND PREPROCESS MOVIE DATASET
+# --------------------------------------------------
 
 def load_movies():
 
@@ -55,12 +57,18 @@ def load_movies():
     return movies
 
 
-# Build TF-IDF recommendation model
+# --------------------------------------------------
+# BUILD TF-IDF RECOMMENDATION MODEL
+# --------------------------------------------------
 
 def build_model(movies):
 
-    # Create TF-IDF Vectorizer
-    tfidf = TfidfVectorizer()
+    # Create TF-IDF Vectorizer.
+    # Preserve single-digit numbers such as 2 and 3.
+    # Ignore standalone single-character letters.
+    tfidf = TfidfVectorizer(
+        token_pattern=r"(?u)\b(?:\w{2,}|[0-9])\b"
+    )
 
     # Convert movie features into numerical vectors
     tfidf_matrix = tfidf.fit_transform(
@@ -70,7 +78,9 @@ def build_model(movies):
     return tfidf, tfidf_matrix
 
 
-# Generate movie recommendations
+# --------------------------------------------------
+# GENERATE MOVIE RECOMMENDATIONS
+# --------------------------------------------------
 
 def recommend_movies(movie_title, movies, tfidf_matrix, top_n=5):
 

@@ -282,6 +282,21 @@ The dataset files are excluded from GitHub to keep the repository lightweight. U
 - Verified the five recommendation cards and their content similarity scores in the Streamlit application.
 - Preserved the existing Home, Explore, Favourites, Genres, and My Collection features.
 
+### Day 12 – TF-IDF Tokenization and Recommendation Improvements
+
+- Evaluated baseline recommendations using `Toy Story (1995)`, `Jumanji (1995)`, and `Matrix, The (1999)`.
+- Investigated the misleading 100% similarity between `Toy Story (1995)` and `Toy Story 2 (1999)`.
+- Identified that Scikit-learn's default TF-IDF token pattern ignored single-character sequel numbers such as `2` and `3`.
+- Updated `TfidfVectorizer` with the refined token pattern `r"(?u)\b(?:\w{2,}|[0-9])\b"`.
+- Preserved single-digit numeric tokens while excluding standalone single-character letters.
+- Verified that `Toy Story 2 (1999)` includes the token `2` in its TF-IDF representation.
+- Reduced the similarity between `Toy Story (1995)` and `Toy Story 2 (1999)` from **100.00% to 92.93%**.
+- Reduced the similarity between `Toy Story (1995)` and `Toy Story 3 (2010)` from approximately **92.58% to 85.09%**.
+- Re-evaluated the top five recommendations for Toy Story, Jumanji, and Matrix using the refined tokenizer.
+- Confirmed that the Jumanji and Matrix recommendation results remained unchanged in the final comparison.
+- Generated a TF-IDF vocabulary of **9,195 features** with the refined tokenizer.
+- Successfully passed all **13 existing automated recommendation tests**.
+
 ## 🔜 Upcoming Development
 
 ### TMDb API Integration
