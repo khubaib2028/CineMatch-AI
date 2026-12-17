@@ -2,8 +2,10 @@
 
 from io import BytesIO
 from pathlib import Path
-from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
+
+import certifi
+import requests
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -12,14 +14,15 @@ DATASET_URL = (
     "https://files.grouplens.org/datasets/"
     "movielens/ml-latest-small.zip"
 )
-REQUIRED_FILES = ("movies.csv", "ratings.csv")
+# Keep the full set available for both the app and the repository's tests.
+REQUIRED_FILES = ("movies.csv", "ratings.csv", "tags.csv", "links.csv")
 
 
 def ensure_movielens_data() -> None:
-    """Ensure the MovieLens CSV files needed by the app are available locally.
+    """Ensure required MovieLens CSV files exist, downloading missing files.
 
-    Existing non-empty files are preserved. Only missing or empty required
-    files are downloaded from the official GroupLens dataset archive.
+    Existing non-empty files are preserved. TLS certificate verification stays
+    enabled and uses certifi's maintained CA bundle.
     """
     missing = [
         filename
@@ -32,16 +35,17 @@ def ensure_movielens_data() -> None:
         return
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    request = Request(
-        DATASET_URL,
-        headers={"User-Agent": "CineMatch-AI/1.0"},
-    )
 
     try:
-        with urlopen(request, timeout=90) as response:
-            archive_bytes = response.read()
+        response = requests.get(
+            DATASET_URL,
+            headers={"User-Agent": "CineMatch-AI/1.0"},
+            timeout=(10, 90),
+            verify=certifi.where(),
+        )
+        response.raise_for_status()
 
-        with ZipFile(BytesIO(archive_bytes)) as archive:
+        with ZipFile(BytesIO(response.content)) as archive:
             archive_names = archive.namelist()
 
             for filename in missing:
@@ -62,8 +66,8 @@ def ensure_movielens_data() -> None:
                 temporary_path.write_bytes(archive.read(member))
                 temporary_path.replace(DATA_DIR / filename)
 
-    except (OSError, BadZipFile, RuntimeError) as error:
+    except (requests.RequestException, BadZipFile, OSError, RuntimeError) as error:
         raise RuntimeError(
-            "Unable to prepare the MovieLens dataset. Check your internet "
-            "connection and try again."
+            "Unable to prepare the MovieLens dataset. Check the network "
+            "connection and TLS certificate configuration, then try again."
         ) from error

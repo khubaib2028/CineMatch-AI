@@ -37,28 +37,10 @@ jobs:
           python -m pip install -r requirements-dev.txt
 
       - name: Download MovieLens Latest Small dataset
-        run: |
-          python - <<'PY'
-          from io import BytesIO
-          from pathlib import Path
-          from urllib.request import urlopen
-          from zipfile import ZipFile
-
-          url = "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip"
-          archive_bytes = urlopen(url, timeout=90).read()
-          destination = Path("data")
-          destination.mkdir(exist_ok=True)
-
-          with ZipFile(BytesIO(archive_bytes)) as archive:
-              for filename in ("movies.csv", "ratings.csv", "tags.csv", "links.csv"):
-                  matches = [name for name in archive.namelist() if name.endswith(f"/{filename}")]
-                  if not matches:
-                      raise RuntimeError(f"{filename} was not found in the MovieLens archive")
-                  (destination / filename).write_bytes(archive.read(matches[0]))
-          PY
+        run: python -c "from dataset_setup import ensure_movielens_data; ensure_movielens_data()"
 
       - name: Compile application modules
-        run: python -m py_compile app.py recommender.py collaborative_recommender.py hybrid_recommender.py cinematic_artwork.py
+        run: python -m py_compile app.py dataset_setup.py recommender.py collaborative_recommender.py hybrid_recommender.py cinematic_artwork.py
 
       - name: Run test suite
         run: python -m pytest -q
