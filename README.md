@@ -10,7 +10,9 @@ Discover movies through content similarity, community rating patterns, and a hyb
 ![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
 
-> **Project status:** The local Streamlit application and core recommendation features are implemented. A public deployment is not available yet. This is a movie discovery tool, not a movie-streaming service.
+🚀 **Live Demo:** [Launch CineMatch AI](https://cinematch-ai-bgbfc9jtjylak98v2aalsc.streamlit.app/)
+
+> **Project status:** CineMatch AI is publicly deployed on Streamlit Community Cloud. It provides content-based, collaborative, and hybrid movie recommendations. This is a movie discovery tool, not a movie-streaming service.
 
 ## Overview
 
@@ -91,6 +93,7 @@ CineMatch-AI/
 ├── data/README.txt                   # MovieLens dataset information
 ├── notebooks/                        # Data exploration and preprocessing
 ├── app.py                             # Streamlit application
+├── dataset_setup.py                  # Downloads missing MovieLens CSV files
 ├── recommender.py                     # TF-IDF content recommender
 ├── collaborative_recommender.py       # User-based collaborative filtering
 ├── hybrid_recommender.py              # Hybrid recommendation logic
@@ -153,16 +156,13 @@ For development and tests:
 python -m pip install -r requirements-dev.txt
 ```
 
-### 4. Add the MovieLens dataset
+### 4. Prepare the MovieLens dataset
 
-Download the **MovieLens Latest Small** archive from [GroupLens](https://grouplens.org/datasets/movielens/latest/), extract it, and place these files in the project's `data/` directory:
-
-- `movies.csv`
-- `ratings.csv`
-- `tags.csv`
-- `links.csv`
+CineMatch AI uses the **MovieLens Latest Small** dataset from [GroupLens](https://grouplens.org/datasets/movielens/latest/). The `dataset_setup.py` helper automatically downloads the required `movies.csv` and `ratings.csv` files into `data/` when they are missing or empty. You do not need to commit the dataset files to GitHub.
 
 The Home, Explore, and Genres pages require `movies.csv`. The For You and Hybrid pages also require `ratings.csv`.
+
+To prepare the dataset manually instead, download and extract the MovieLens Latest Small archive and place the CSV files in the project's `data/` directory.
 
 ### 5. Start the application
 
@@ -193,11 +193,11 @@ The full test suite requires the MovieLens CSV files in `data/`. The GitHub Acti
 
 ## Known limitations and next steps
 
-- The application is currently a local portfolio project; no public demo is linked.
+- A public demo is available on Streamlit Community Cloud. The deployment is intended as a portfolio demo.
 - The MovieLens sample is a research/development dataset, not a live catalogue or a measure of current user preferences.
 - Collections are stored in one local SQLite database. Authentication, per-user data isolation, and a persistent multi-user database are required before a public multi-user deployment.
 - Recommendation quality should be validated on additional datasets and protocols before making broader performance claims.
-- A public deployment needs a reliable dataset-loading strategy and persistent storage.
+- Missing MovieLens CSV files are downloaded automatically at startup. Favourites and collections use a local SQLite database; data persistence across hosted app restarts is not guaranteed. Authentication, per-user data isolation, and persistent shared storage would be needed before offering this as a production multi-user service.
 
 ## Author
 
