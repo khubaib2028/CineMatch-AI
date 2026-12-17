@@ -251,6 +251,398 @@ div[data-baseweb="select"] > div {
     font-size: 12px;
 }
 
+
+
+/* ==================================================
+   CINEMATCH AI - PREMIUM HOME REDESIGN
+================================================== */
+
+.cm-topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.cm-brand-mark {
+    color: #67E8F9;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+}
+
+.cm-status-pill {
+    display: inline-block;
+    color: #A7F3D0;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.cm-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    min-height: 280px;
+    padding: 34px;
+    margin: 8px 0 25px 0;
+    border-radius: 22px;
+    border: 1px solid #24445D;
+    background:
+        radial-gradient(circle at 75% 15%, rgba(34, 211, 238, 0.20), transparent 30%),
+        radial-gradient(circle at 95% 90%, rgba(99, 102, 241, 0.20), transparent 35%),
+        linear-gradient(115deg, #10263B 0%, #0B192A 58%, #10283B 100%);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+}
+
+.cm-hero-copy {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+}
+
+.cm-eyebrow {
+    color: #67E8F9;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+}
+
+.cm-hero-title {
+    color: #F0F9FF;
+    font-size: clamp(30px, 4vw, 47px);
+    font-weight: 850;
+    line-height: 1.12;
+    letter-spacing: -1.5px;
+    margin: 0 0 15px 0;
+}
+
+.cm-hero-title span {
+    color: #67E8F9;
+}
+
+.cm-hero-description {
+    color: #AFC4D8;
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 530px;
+    margin-bottom: 20px;
+}
+
+.cm-hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cm-hero-tag {
+    color: #C9E7F5;
+    background: rgba(103, 232, 249, 0.09);
+    border: 1px solid rgba(103, 232, 249, 0.18);
+    padding: 7px 11px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.cm-hero-visual {
+    position: relative;
+    flex: 0 0 270px;
+    height: 220px;
+    z-index: 1;
+}
+
+.cm-orbit {
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    border: 1px solid rgba(103, 232, 249, 0.25);
+    border-radius: 50%;
+    top: 5px;
+    left: 30px;
+    box-shadow: 0 0 45px rgba(34, 211, 238, 0.12);
+}
+
+.cm-art-poster {
+    position: absolute;
+    width: 112px;
+    height: 165px;
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,0.20);
+    border-radius: 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+}
+
+.cm-art-poster small {
+    color: rgba(255,255,255,0.75);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.cm-art-poster strong {
+    color: white;
+    font-size: 17px;
+    line-height: 1.1;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.cm-art-poster span {
+    color: rgba(255,255,255,0.78);
+    font-size: 9px;
+}
+
+.cm-art-back {
+    top: 30px;
+    left: 15px;
+    transform: rotate(-12deg);
+    background: linear-gradient(145deg, #6D3156, #251B42 75%);
+}
+
+.cm-art-middle {
+    top: 15px;
+    left: 90px;
+    transform: rotate(8deg);
+    background: linear-gradient(145deg, #0E7490, #172554 80%);
+}
+
+.cm-art-front {
+    top: 38px;
+    left: 160px;
+    transform: rotate(15deg);
+    background: linear-gradient(145deg, #B45309, #451A2C 80%);
+}
+
+.cm-section-heading {
+    color: #E5F3FF;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 22px 0 5px 0;
+    letter-spacing: -0.3px;
+}
+
+.cm-section-caption {
+    color: #809BB2;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+.cm-stat-card {
+    background: linear-gradient(145deg, #102238, #0B1929);
+    border: 1px solid #203B53;
+    border-radius: 14px;
+    padding: 15px;
+    min-height: 88px;
+}
+
+.cm-stat-label {
+    color: #8FAFC7;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.cm-stat-value {
+    color: #E5F3FF;
+    font-size: 24px;
+    font-weight: 850;
+    margin-top: 6px;
+}
+
+.cm-stat-foot {
+    color: #67E8F9;
+    font-size: 10px;
+    margin-top: 2px;
+}
+
+.cm-selected-panel {
+    background: linear-gradient(120deg, #10243A, #0D1B2A);
+    border: 1px solid #29465F;
+    border-radius: 15px;
+    padding: 18px;
+    margin: 12px 0 18px 0;
+}
+
+.cm-selected-label {
+    color: #67E8F9;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    margin-bottom: 8px;
+}
+
+.cm-selected-title {
+    color: #F0F9FF;
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.cm-genre-tag {
+    display: inline-block;
+    background: #173249;
+    border: 1px solid #294D67;
+    color: #C7E6F3;
+    border-radius: 20px;
+    padding: 5px 9px;
+    font-size: 10px;
+    margin: 3px 4px 0 0;
+}
+
+.cm-recommendation-card {
+    background: #0D1B2A;
+    border: 1px solid #203B53;
+    border-radius: 15px;
+    padding: 9px;
+    min-height: 285px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.cm-recommendation-card:hover {
+    transform: translateY(-4px);
+    border-color: #3E91AA;
+}
+
+.cm-poster-cover {
+    height: 188px;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 75% 25%, rgba(255,255,255,0.18), transparent 32%),
+        linear-gradient(145deg, var(--poster-a), var(--poster-b));
+}
+
+.cm-poster-top {
+    display: flex;
+    justify-content: space-between;
+    color: rgba(255,255,255,0.78);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.cm-poster-symbol {
+    color: rgba(255,255,255,0.9);
+    font-size: 37px;
+    text-align: center;
+    text-shadow: 0 5px 15px rgba(0,0,0,0.25);
+}
+
+.cm-poster-bottom {
+    color: white;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+
+.cm-poster-title {
+    font-size: 13px;
+    line-height: 1.25;
+    font-weight: 850;
+}
+
+.cm-poster-year {
+    font-size: 9px;
+    margin-top: 5px;
+    color: rgba(255,255,255,0.78);
+}
+
+.cm-card-details {
+    padding: 10px 3px 3px 3px;
+}
+
+.cm-match-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+}
+
+.cm-match-label {
+    color: #8FAFC7;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+}
+
+.cm-match-value {
+    color: #67E8F9;
+    font-size: 12px;
+    font-weight: 850;
+}
+
+.cm-card-genre {
+    color: #819BB1;
+    font-size: 9px;
+    line-height: 1.4;
+    margin-top: 6px;
+    min-height: 25px;
+}
+
+.cm-side-card {
+    background: linear-gradient(145deg, #102238, #0D1B2A);
+    border: 1px solid #203B53;
+    border-radius: 15px;
+    padding: 17px;
+    margin-bottom: 12px;
+}
+
+.cm-side-title {
+    color: #E5F3FF;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.cm-side-subtitle {
+    color: #839DB3;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.cm-genre-row {
+    background: #13283C;
+    border: 1px solid #203E56;
+    color: #CBE3F0;
+    border-radius: 9px;
+    padding: 10px 11px;
+    margin-top: 8px;
+    font-size: 11px;
+}
+
+.cm-genre-row span {
+    color: #67E8F9;
+    font-weight: 800;
+}
+
+@media (max-width: 900px) {
+    .cm-hero {
+        padding: 24px;
+    }
+
+    .cm-hero-visual {
+        display: none;
+    }
+
+    .cm-hero-title {
+        font-size: 32px;
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -1338,103 +1730,116 @@ if selected_page == "📚 My Collection":
 
 
 # --------------------------------------------------
-# MAIN DASHBOARD HEADER
+# CINEMATCH AI - PREMIUM HOME DASHBOARD
 # --------------------------------------------------
 
-header_col1, header_col2 = st.columns([0.75, 0.25])
+# TOP HEADER
 
-with header_col1:
-
-    st.markdown(
-        """
-        <div style="
-            color: #67E8F9;
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            line-height: 1.8;
-            min-height: 28px;
-            padding: 5px 0 8px 0;
-            margin: 0;
-            display: block;
-            overflow: visible;
-        ">
-            WELCOME TO CINEMATCH AI
+st.markdown(
+    """
+    <div class="cm-topline">
+        <div class="cm-brand-mark">
+            CINEMATCH AI / MOVIE DISCOVERY
         </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-    st.markdown(
-        """
-        <h1 style="
-            color: #E5F3FF;
-            font-size: 42px;
-            line-height: 1.3;
-            margin: 0 0 12px 0;
-            padding: 0;
-        ">
-            Discover your next favourite.
-        </h1>
-        """,
-        unsafe_allow_html=True
-    )
-
-    st.markdown(
-        """
-        <p style="
-            color: #9DB5CA;
-            font-size: 16px;
-            line-height: 1.6;
-            margin: 0;
-        ">
-            Find movies that match your taste using Machine Learning.
-        </p>
-        """,
-        unsafe_allow_html=True
-    )
-
-
-with header_col2:
-
-    st.markdown(
-        """
-        <div style="text-align: right; padding-top: 20px;
-                    color: #67E8F9; font-weight: 700;">
-            ✨ AI MOVIE DISCOVERY
+        <div class="cm-status-pill">
+            ✦ MACHINE LEARNING POWERED
         </div>
-        """,
-        unsafe_allow_html=True
-    )
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+
+# CINEMATIC HERO
+
+st.markdown(
+    """
+    <div class="cm-hero">
+        <div class="cm-hero-copy">
+            <div class="cm-eyebrow">YOUR PERSONAL MOVIE DISCOVERY EXPERIENCE</div>
+            <div class="cm-hero-title">Find your next<br><span>favourite story.</span></div>
+            <div class="cm-hero-description">Discover movies you'll love with intelligent recommendations powered by content similarity and collaborative filtering.</div>
+            <div class="cm-hero-tags"><span class="cm-hero-tag">✦ AI Recommendations</span><span class="cm-hero-tag">✦ Smart Discovery</span><span class="cm-hero-tag">✦ Personalized Picks</span></div>
+        </div>
+        <div class="cm-hero-visual">
+            <div class="cm-orbit"></div>
+            <div class="cm-art-poster cm-art-back"><small>CINEMATCH COLLECTION</small><strong>Explore<br>Stories</strong><span>DISCOVER SOMETHING NEW</span></div>
+            <div class="cm-art-poster cm-art-middle"><small>AI POWERED</small><strong>Find Your<br>Next Match</strong><span>SMART RECOMMENDATIONS</span></div>
+            <div class="cm-art-poster cm-art-front"><small>TONIGHT'S PICK</small><strong>Movie<br>Magic</strong><span>DISCOVER · MATCH · WATCH</span></div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
 
 
 # --------------------------------------------------
-# MAIN CONTENT AND CATEGORY PANEL
+# LIBRARY STATISTICS
 # --------------------------------------------------
+
+try:
+    favorite_total = len(collection_manager.get_favorites())
+    collection_total = len(collection_manager.get_collection())
+except Exception:
+    favorite_total = 0
+    collection_total = 0
+
+stat_columns = st.columns(4, gap="small")
+
+stat_data = [
+    ("MOVIE LIBRARY", f"{len(movies):,}", "Movies to discover"),
+    ("GENRES", f"{len(genre_options)}", "Explore your interests"),
+    ("MY FAVOURITES", f"{favorite_total}", "Your saved favourites"),
+    ("MY COLLECTION", f"{collection_total}", "Your personal movie list"),
+]
+
+for column, stat in zip(stat_columns, stat_data):
+    with column:
+        st.markdown(
+            f"""
+            <div class="cm-stat-card">
+                <div class="cm-stat-label">{stat[0]}</div>
+                <div class="cm-stat-value">{stat[1]}</div>
+                <div class="cm-stat-foot">{stat[2]}</div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+
+# --------------------------------------------------
+# HOME PAGE LAYOUT
+# --------------------------------------------------
+
+st.markdown(
+    """
+    <div class="cm-section-heading">
+        Start Your Movie Discovery
+    </div>
+    <div class="cm-section-caption">
+        Choose a movie you already love and discover what to watch next.
+    </div>
+    """,
+    unsafe_allow_html=True
+)
 
 main_col, category_col = st.columns(
-    [0.73, 0.27],
+    [0.72, 0.28],
     gap="large"
 )
 
 
-# ==================================================
-# MAIN COLUMN
-# ==================================================
+# LEFT COLUMN - MOVIE DISCOVERY
 
 with main_col:
 
-    st.markdown(
-        "<div class='section-heading'>🔎 Find Your Movie</div>",
-        unsafe_allow_html=True
+    # Movie selector and Surprise Me
+    movie_select_col, surprise_col = st.columns(
+        [0.76, 0.24],
+        vertical_alignment="bottom"
     )
 
-    # Movie selector and Surprise Me button
-
-    movie_select_col, surprise_col = st.columns([0.78, 0.22])
-
     with movie_select_col:
-
         selected_movie = st.selectbox(
             "Search or select a movie",
             movie_titles,
@@ -1442,160 +1847,115 @@ with main_col:
         )
 
     with surprise_col:
-
-        st.markdown(
-            "<div style='height: 29px;'></div>",
-            unsafe_allow_html=True
-        )
-
         st.button(
             "🎲 Surprise Me",
             use_container_width=True,
-            on_click=select_random_movie
+            on_click=select_random_movie,
+            key="premium_surprise_me"
         )
 
-    # --------------------------------------------------
-    # ADD TO FAVOURITES AND COLLECTION
-    # --------------------------------------------------
-
+    # Add to Favourites and My Collection
     action_col1, action_col2 = st.columns(2)
 
     with action_col1:
-
         if st.button(
             "❤️ Add to Favourites",
             key="add_selected_to_favourites",
             use_container_width=True
         ):
-
             result = save_movie_to_collection(
                 selected_movie,
                 make_favorite=True
             )
 
             if result == "favorite_added":
-
                 st.success(
-                    "Movie added to your Favourites and My Collection!"
+                    "Movie added to Favourites and My Collection!"
                 )
-
             elif result == "already_favorite":
-
-                st.info(
-                    "This movie is already in your Favourites."
-                )
-
+                st.info("This movie is already in your Favourites.")
+            elif result == "not_found":
+                st.error("Movie not found in the library.")
             else:
-
-                st.error(
-                    "Unable to add this movie to Favourites."
-                )
+                st.error("Unable to add this movie to Favourites.")
 
     with action_col2:
-
         if st.button(
-            "➕ Add to My Collection",
+            "＋ Add to My Collection",
             key="add_selected_to_collection",
             use_container_width=True
         ):
-
             result = save_movie_to_collection(
                 selected_movie,
                 make_favorite=False
             )
 
             if result == "collection_added":
-
-                st.success(
-                    "Movie added to My Collection!"
-                )
-
+                st.success("Movie added to My Collection!")
             elif result == "already_in_collection":
-
-                st.info(
-                    "This movie is already in My Collection."
-                )
-
+                st.info("This movie is already in My Collection.")
+            elif result == "not_found":
+                st.error("Movie not found in the library.")
             else:
+                st.error("Unable to add this movie to My Collection.")
 
-                st.error(
-                    "Unable to add this movie to My Collection."
-                )
-
-    safe_selected_movie = html.escape(selected_movie)
-
-    # Featured movie banner
-
-    st.markdown(
-        f"""
-        <div class="hero-card">
-            <div class="hero-label">YOUR MOVIE DISCOVERY STARTS HERE</div>
-            <div class="hero-title">Discover. Match. Watch.</div>
-            <div class="hero-description">
-                Start with a movie you love and let CineMatch AI
-                discover films with similar content.
-            </div>
-            <div class="hero-tag">✦ Machine Learning</div>
-            <div class="hero-tag">✦ Smart Recommendations</div>
-            <div class="hero-tag">✦ Content-Based Filtering</div>
-            <p style="color: #AFC4D8; margin-top: 18px; font-size: 13px;">
-                Selected movie: <strong>{safe_selected_movie}</strong>
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-    # --------------------------------------------------
-    # DAY 11 - SELECTED MOVIE DETAILS
-    # --------------------------------------------------
-
+    # Selected movie details
     selected_details = movie_insights.get_movie_details(
         selected_movie,
         movies
     )
 
     if selected_details is not None:
-
-        st.markdown("### 🎞️ Movie Details")
-
-        details_col1, details_col2 = st.columns([0.22, 0.78])
-
-        with details_col1:
-            st.metric("Release Year", selected_details["year"])
-
-        with details_col2:
-            st.markdown("**Genres**")
-
-            if selected_details["genres"]:
-                st.write(" · ".join(selected_details["genres"]))
-            else:
-                st.write("Genre information is unavailable.")
-
-        st.caption(
-            f"MovieLens movie ID: {selected_details['movie_id']}"
+        safe_selected_title = html.escape(selected_details["title"])
+        safe_year = html.escape(selected_details["year"])
+        safe_selected_genres = html.escape(
+            " · ".join(selected_details["genres"])
+            if selected_details["genres"]
+            else "Genre information unavailable"
         )
 
-    # Recommendation section
+        st.markdown(
+            f"""
+            <div class="cm-selected-panel">
+                <div class="cm-selected-label">
+                    YOUR SELECTED MOVIE
+                </div>
+                <div class="cm-selected-title">
+                    {safe_selected_title}
+                </div>
+                <div style="color:#91AFC5;font-size:11px;margin-bottom:8px;">
+                    Release year: {safe_year}
+                    &nbsp; · &nbsp;
+                    MovieLens ID: {selected_details['movie_id']}
+                </div>
+                <div>{safe_selected_genres}</div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
+    # AI recommendation action
     st.markdown(
-        "<div class='section-heading'>🍿 Find Similar Movies</div>",
+        """
+        <div class="cm-section-heading">
+            ✦ AI Recommended For You
+        </div>
+        <div class="cm-section-caption">
+            Discover similar movies using TF-IDF and cosine similarity.
+        </div>
+        """,
         unsafe_allow_html=True
     )
 
-    st.write(
-        "Get five movie recommendations based on your selected movie."
-    )
-
     if st.button(
-        "✨ Get Recommendations",
-        use_container_width=True
+        "✨ Generate AI Recommendations",
+        use_container_width=True,
+        key="home_get_recommendations"
     ):
-
         try:
-
-            with st.spinner("Finding movies you may love..."):
-
+            with st.spinner(
+                "CineMatch AI is finding movies that match your selection..."
+            ):
                 recommendations = recommender.recommend_movies(
                     selected_movie,
                     movies,
@@ -1604,61 +1964,88 @@ with main_col:
                 )
 
             if recommendations is None or recommendations.empty:
-
                 st.warning(
                     "No recommendations found. Please select another movie."
                 )
-
+                st.session_state.pop("last_recommendations", None)
+                st.session_state.pop("last_recommended_movie", None)
             else:
-
                 st.session_state["last_recommendations"] = recommendations
-
                 st.session_state["last_recommended_movie"] = selected_movie
 
         except Exception:
-
             st.error(
                 "Unable to generate recommendations. Please try again."
             )
 
-    # Display recommendation cards and Day 11 explanations.
-
+    # Display recommendation cards
     if (
         "last_recommendations" in st.session_state
         and st.session_state.get("last_recommended_movie") == selected_movie
     ):
-
         recommendations = st.session_state["last_recommendations"]
 
-        recommended_movie = st.session_state["last_recommended_movie"]
-
         st.markdown(
-            f"### 🎬 Recommended for {html.escape(recommended_movie)}"
+            f"**Top matches for {html.escape(selected_movie)}**"
         )
 
-        card_columns = st.columns(5)
+        poster_palettes = {
+            "Action": ("#8B2635", "#25152F", "⚡"),
+            "Adventure": ("#0E7490", "#172554", "🧭"),
+            "Animation": ("#7C3AED", "#312E81", "✨"),
+            "Children": ("#0F766E", "#164E63", "🌟"),
+            "Comedy": ("#B45309", "#713F12", "☀️"),
+            "Crime": ("#475569", "#111827", "🔎"),
+            "Documentary": ("#365314", "#1C3524", "🎥"),
+            "Drama": ("#9D174D", "#3F1539", "🎭"),
+            "Fantasy": ("#6D28D9", "#2E1065", "🪄"),
+            "Horror": ("#7F1D1D", "#1F1118", "🌙"),
+            "Mystery": ("#4338CA", "#1E1B4B", "🧩"),
+            "Romance": ("#BE185D", "#500724", "💫"),
+            "Sci-Fi": ("#0369A1", "#172554", "🚀"),
+            "Thriller": ("#334155", "#111827", "🎬"),
+            "War": ("#57534E", "#292524", "⚔️"),
+            "Western": ("#92400E", "#451A03", "🤠"),
+        }
+
+        card_columns = st.columns(5, gap="small")
 
         for index, (_, row) in enumerate(recommendations.iterrows()):
-
-            safe_title = html.escape(str(row["title"]))
-
+            movie_title = str(row["title"])
+            safe_title = html.escape(movie_title)
             score = float(row["similarity_score"])
+            metadata = get_movie_record(movie_title) or {}
+            movie_year = html.escape(str(metadata.get("year", "")))
+            genre_text = str(metadata.get("genres", "Unknown"))
+            safe_genres = html.escape(genre_text.replace("|", " · "))
+            primary_genre = genre_text.split("|")[0] if genre_text else "Default"
+            palette = poster_palettes.get(
+                primary_genre,
+                ("#155E75", "#172554", "🎬")
+            )
 
-            art_class = f"art-{index % 5}"
-
-            with card_columns[index % 5]:
-
+            with card_columns[index]:
                 st.markdown(
                     f"""
-                    <div class="movie-card">
-                        <div class="poster-art {art_class}">
-                            🎬
+                    <div class="cm-recommendation-card">
+                        <div class="cm-poster-cover"
+                             style="--poster-a:{palette[0]};--poster-b:{palette[1]};">
+                            <div class="cm-poster-top">
+                                <span>CINEMATCH AI</span>
+                                <span>{index + 1:02d}</span>
+                            </div>
+                            <div class="cm-poster-symbol">{palette[2]}</div>
+                            <div class="cm-poster-bottom">
+                                <div class="cm-poster-title">{safe_title}</div>
+                                <div class="cm-poster-year">{movie_year}</div>
+                            </div>
                         </div>
-                        <div class="movie-title">
-                            {safe_title}
-                        </div>
-                        <div class="movie-score">
-                            Match: {score:.2%}
+                        <div class="cm-card-details">
+                            <div class="cm-match-line">
+                                <span class="cm-match-label">AI MATCH</span>
+                                <span class="cm-match-value">{score:.1%}</span>
+                            </div>
+                            <div class="cm-card-genre">{safe_genres}</div>
                         </div>
                     </div>
                     """,
@@ -1666,22 +2053,27 @@ with main_col:
                 )
 
         st.caption(
-            "Match percentages represent content similarity, "
+            "Match percentages indicate content similarity, "
             "not movie ratings or guaranteed personal preferences."
         )
 
-        st.markdown("### 💡 Why These Movies?")
-        st.write(
-            "Open a movie below to see its shared genres and the text "
-            "features that contributed to its content similarity."
+        # Explainable recommendations
+        st.markdown(
+            """
+            <div class="cm-section-heading">💡 Why These Movies?</div>
+            <div class="cm-section-caption">
+                Understand which genres and text features connect these movies.
+            </div>
+            """,
+            unsafe_allow_html=True
         )
 
         for _, row in recommendations.iterrows():
-
             recommendation_title = str(row["title"])
 
-            with st.expander(f"💡 Why is {recommendation_title} recommended?"):
-
+            with st.expander(
+                f"Why is {recommendation_title} recommended?"
+            ):
                 try:
                     explanation = movie_insights.explain_recommendation(
                         selected_movie,
@@ -1693,68 +2085,66 @@ with main_col:
                     )
 
                     if explanation is None:
-                        st.info("No explanation details are available for this movie.")
+                        st.info("No explanation details are available.")
                         continue
 
                     shared_genres = explanation["shared_genres"]
                     matching_terms = explanation["matching_terms"]
 
                     st.markdown("**Shared genres**")
-
                     if shared_genres:
                         st.write(" · ".join(shared_genres))
                     else:
-                        st.write("No shared genres were found in the dataset metadata.")
+                        st.write(
+                            "No shared genres found in the dataset metadata."
+                        )
 
                     st.markdown("**Matching text features**")
-
                     if matching_terms:
                         st.write(" · ".join(matching_terms))
                     else:
                         st.write("No shared text features were found.")
 
                     st.caption(
-                        "These terms are shared TF-IDF features from movie titles "
-                        "and genres. They indicate text similarity, not plot or "
-                        "story equivalence."
+                        "Matching terms are shared TF-IDF features from titles "
+                        "and genres. They indicate text similarity, not plot "
+                        "or story equivalence."
                     )
 
                 except Exception:
                     st.warning(
-                        "Could not generate the explanation for this movie. "
-                        "Please check movie_insights.py."
+                        "Could not generate the explanation for this movie."
                     )
 
     else:
-
         st.info(
-            "Select a movie and click Get Recommendations "
-            "to discover similar movies."
+            "Select a movie and click Generate AI Recommendations "
+            "to discover your next favourite."
         )
 
 
-# ==================================================
-# RIGHT CATEGORY PANEL
-# ==================================================
+# --------------------------------------------------
+# RIGHT COLUMN - GENRE DISCOVERY
+# --------------------------------------------------
 
 with category_col:
-
     st.markdown(
         """
-        <div class="side-panel">
-            <h3 style="margin-top: 0;">🎭 Categories</h3>
-            <p style="font-size: 12px; color: #8FAFC7;">
-                Explore movies by genre.
-            </p>
+        <div class="cm-side-card">
+            <div class="cm-side-title">Explore by Genre</div>
+            <div class="cm-side-subtitle">
+                Find a movie that fits your mood.
+            </div>
         </div>
         """,
         unsafe_allow_html=True
     )
 
     selected_category = st.selectbox(
-        "Browse genres",
+        "Choose a movie genre",
         genre_options,
-        label_visibility="collapsed"
+        label_visibility="collapsed",
+        key="home_category_select"
     )
 
     category_movies = movies[
@@ -1767,12 +2157,12 @@ with category_col:
 
     st.markdown(
         f"""
-        <div class="side-panel" style="margin-top: 10px;">
-            <div style="font-size: 13px; color: #67E8F9;">
-                SELECTED GENRE
+        <div class="cm-side-card">
+            <div class="cm-selected-label">SELECTED GENRE</div>
+            <div class="cm-side-title">
+                {html.escape(selected_category)}
             </div>
-            <h3>{html.escape(selected_category)}</h3>
-            <div style="font-size: 13px; color: #AFC4D8;">
+            <div class="cm-side-subtitle">
                 {len(category_movies):,} movies available
             </div>
         </div>
@@ -1780,16 +2170,17 @@ with category_col:
         unsafe_allow_html=True
     )
 
-    st.markdown("#### Explore this Genre")
+    st.markdown("**Popular in this genre**")
 
-    for _, movie in category_movies.head(5).iterrows():
-
+    for _, movie in category_movies.head(6).iterrows():
         safe_title = html.escape(str(movie["title"]))
+        safe_year = html.escape(str(movie["year"]))
 
         st.markdown(
             f"""
-            <div class="category-item">
-                🎞️ {safe_title}
+            <div class="cm-genre-row">
+                <div>{safe_title}</div>
+                <span>{safe_year}</span>
             </div>
             """,
             unsafe_allow_html=True
@@ -1799,15 +2190,15 @@ with category_col:
 
     st.markdown(
         f"""
-        <div class="side-panel">
-            <div style="color: #67E8F9; font-weight: 700;">
-                📊 CineMatch Library
+        <div class="cm-side-card">
+            <div class="cm-selected-label">
+                YOUR DISCOVERY LIBRARY
             </div>
-            <h2 style="margin-bottom: 0;">
+            <div style="color:#F0F9FF;font-size:30px;font-weight:850;">
                 {len(movies):,}
-            </h2>
-            <div style="font-size: 12px; color: #AFC4D8;">
-                Movies available
+            </div>
+            <div class="cm-side-subtitle">
+                Movies ready to explore with CineMatch AI.
             </div>
         </div>
         """,
@@ -1819,15 +2210,21 @@ with category_col:
 # FOOTER
 # --------------------------------------------------
 
-st.markdown("---")
-
 st.markdown(
     """
-    <div style="text-align: center; color: #7894AA;
-                font-size: 12px; padding: 10px;">
-        🎬 CineMatch AI | Discover. Match. Watch.
+    <div style="
+        border-top:1px solid #1E3549;
+        text-align:center;
+        color:#7894AA;
+        font-size:11px;
+        padding:20px 10px 8px 10px;
+        margin-top:30px;
+    ">
+        <strong style="color:#67E8F9;">CINEMATCH AI</strong>
+        &nbsp; · &nbsp;
+        Discover. Match. Watch.
         <br>
-        Built with Python, Streamlit and Machine Learning.
+        Intelligent movie discovery powered by Python and Machine Learning.
     </div>
     """,
     unsafe_allow_html=True
