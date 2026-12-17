@@ -2,6 +2,7 @@
 import html
 import random
 from pathlib import Path
+from cinematic_artwork import build_original_artwork_card
 
 import pandas as pd
 import streamlit as st
@@ -22,6 +23,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
 
 
 # --------------------------------------------------
@@ -643,6 +645,163 @@ div[data-baseweb="select"] > div {
     }
 }
 
+
+
+/* --------------------------------------------------
+   ORIGINAL CINEMATIC ARTWORK (LOCAL / NO API)
+-------------------------------------------------- */
+.cm-original-art {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 235px;
+    height: 235px;
+    overflow: hidden;
+    padding: 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(222, 245, 255, 0.20);
+    background:
+        radial-gradient(ellipse at var(--art-light-x) var(--art-light-y), var(--art-glow), transparent 39%),
+        linear-gradient(var(--art-angle), var(--art-a), var(--art-b) 72%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 12px 28px rgba(0,0,0,.24);
+}
+.cm-original-art::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: var(--art-ring-size);
+    height: var(--art-ring-size);
+    top: 45px;
+    right: calc(-36px + var(--art-shift-x));
+    border-radius: 50%;
+    transform: rotate(var(--art-rotate));
+    border: 1px solid rgba(255,255,255,.43);
+    box-shadow: 0 0 0 12px rgba(255,255,255,.045), 0 0 0 27px rgba(255,255,255,.035), 0 0 46px var(--art-glow);
+}
+.cm-original-art::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    opacity: .38;
+    background: repeating-linear-gradient(132deg, transparent 0 19px, rgba(255,255,255,.12) 20px, transparent 21px 39px);
+    mask-image: linear-gradient(115deg, transparent 12%, #000 100%);
+}
+.cm-art-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: rgba(255,255,255,.82);
+    font-size: 8px;
+    font-weight: 850;
+    letter-spacing: 1.25px;
+    text-transform: uppercase;
+}
+.cm-art-scene {
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    right: 0;
+    top: 50px;
+    height: 115px;
+    overflow: hidden;
+}
+.cm-art-shape {
+    position: absolute;
+    display: block;
+    border: 1px solid rgba(255,255,255,.62);
+    box-shadow: 0 0 26px var(--art-glow);
+}
+.cm-art-scene .cm-art-shape-one {
+    right: calc(20px + var(--art-shift-x));
+    transform: rotate(var(--art-rotate));
+}
+.cm-art-shape-one {
+    width: 86px;
+    height: 86px;
+    right: 20px;
+    top: 5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.62), var(--art-glow) 24%, rgba(255,255,255,.04) 68%);
+}
+.cm-art-shape-two {
+    width: 125px;
+    height: 1px;
+    left: 10px;
+    bottom: 20px;
+    border: 0;
+    background: rgba(255,255,255,.55);
+    transform: rotate(-18deg);
+}
+.cm-art-shape-three {
+    width: 54px;
+    height: 72px;
+    left: 28px;
+    top: 4px;
+    border-radius: 48% 48% 8% 8%;
+    transform: rotate(24deg);
+    background: linear-gradient(150deg, rgba(255,255,255,.28), rgba(255,255,255,.015));
+}
+.cm-art-scene-0 .cm-art-shape-one { width: 90px; height: 90px; right: 20px; top: 4px; }
+.cm-art-scene-0 .cm-art-shape-three { transform: rotate(24deg); }
+.cm-art-scene-1 .cm-art-shape-one { width: 118px; height: 66px; border-radius: 50% 12% 50% 12%; transform: rotate(-25deg); right: 9px; top: 18px; }
+.cm-art-scene-1 .cm-art-shape-three { width: 62px; height: 92px; left: 66px; top: 0; transform: rotate(43deg); clip-path: polygon(50% 0, 100% 100%, 0 78%); }
+.cm-art-scene-2 .cm-art-shape-one { width: 150px; height: 48px; right: -8px; top: 50px; border-radius: 50%; transform: rotate(-12deg); }
+.cm-art-scene-2 .cm-art-shape-three { width: 72px; height: 72px; border-radius: 50%; left: 24px; top: 4px; }
+.cm-art-scene-3 .cm-art-shape-one { width: 84px; height: 84px; right: 28px; top: 5px; border-radius: 12px; transform: rotate(45deg); }
+.cm-art-scene-3 .cm-art-shape-three { width: 105px; height: 105px; left: 36px; top: -3px; border-radius: 50%; }
+.cm-art-scene-4 .cm-art-shape-one { width: 70px; height: 105px; right: 28px; top: -2px; border-radius: 50% 50% 8% 8%; transform: rotate(32deg); }
+.cm-art-scene-4 .cm-art-shape-three { width: 70px; height: 70px; left: 25px; top: 22px; transform: rotate(45deg); clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.cm-art-scene-4 .cm-art-shape-two { transform: rotate(22deg); bottom: 34px; }
+.cm-art-title-wrap {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    padding-top: 94px;
+    color: #fff;
+    text-shadow: 0 2px 12px rgba(0,0,0,.55);
+}
+.cm-art-kicker {
+    color: rgba(255,255,255,.76);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+.cm-art-movie-title {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.16;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+.cm-art-footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    color: rgba(255,255,255,.84);
+    font-size: 8px;
+    font-weight: 750;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+    margin-top: 9px;
+}
+.cm-art-disclaimer {
+    color: #8FAFC7;
+    font-size: 9px;
+    line-height: 1.4;
+    margin-top: 5px;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -796,6 +955,63 @@ def save_movie_to_collection(movie_title, make_favorite=False):
         return "favorite_added"
 
     return "collection_added"
+
+
+def render_original_cinematic_gallery(
+    movie_titles_to_show,
+    heading="Original cinematic artwork",
+    score_by_title=None,
+    max_items=5,
+):
+    """Render locally generated, title-aware cinematic artwork cards.
+
+    Artwork is original CSS composition, not an official movie poster.
+    It is generated deterministically from each title and genre, requires no
+    API key or network request, and keeps the ML recommendation results intact.
+    """
+    titles = []
+    for item in movie_titles_to_show:
+        title = str(item).strip()
+        if title and title not in titles:
+            titles.append(title)
+        if len(titles) >= max_items:
+            break
+
+    if not titles:
+        return
+
+    st.markdown(
+        f"<div class='cm-section-heading'>🎞️ {html.escape(heading)}</div>"
+        "<div class='cm-section-caption'>"
+        "Each movie gets an original, locally generated cinematic visual "
+        "based on its title and genre. These are custom illustrations, "
+        "not official movie posters or film artwork."
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+    card_columns = st.columns(len(titles), gap="small")
+
+    for index, (column, movie_title) in enumerate(zip(card_columns, titles)):
+        record = get_movie_record(movie_title) or {}
+        year = str(record.get("year", ""))
+        genres = str(record.get("genres", "Unknown"))
+        genre_list = [genre for genre in genres.split("|") if genre]
+        artwork_html = build_original_artwork_card(
+            movie_title=movie_title,
+            genres=genre_list,
+            year=year,
+            index=index + 1,
+            match_score=(score_by_title or {}).get(movie_title),
+        )
+
+        with column:
+            st.markdown(artwork_html, unsafe_allow_html=True)
+            st.markdown(
+                "<div class='cm-art-disclaimer'>Original CineMatch artwork · "
+                "not an official poster</div>",
+                unsafe_allow_html=True,
+            )
 
 
 # --------------------------------------------------
@@ -1053,6 +1269,12 @@ if selected_page == "✨ For You":
                 f"similar users and a minimum support of "
                 f"{st.session_state['personalized_results_support']}. "
                 "Predicted ratings are model estimates and should not be interpreted as guarantees."
+            )
+
+            render_original_cinematic_gallery(
+                personalized_results["title"].astype(str).tolist(),
+                heading="Original cinematic artwork",
+                max_items=5,
             )
 
     else:
@@ -1363,6 +1585,12 @@ if selected_page == "🧠 Hybrid":
                     "Hybrid Score is a weighted ranking score, not a movie "
                     "rating or a probability that you will like the movie. "
                     "Predicted Rating is an estimate from Collaborative Filtering."
+                )
+
+                render_original_cinematic_gallery(
+                    hybrid_results["title"].astype(str).tolist(),
+                    heading="Original cinematic artwork for your hybrid picks",
+                    max_items=5,
                 )
 
     elif "hybrid_recommendations" not in st.session_state:
@@ -1730,10 +1958,13 @@ if selected_page == "📚 My Collection":
 
 
 # --------------------------------------------------
+# ==================================================
 # CINEMATCH AI - PREMIUM HOME DASHBOARD
-# --------------------------------------------------
+# ==================================================
 
+# --------------------------------------------------
 # TOP HEADER
+# --------------------------------------------------
 
 st.markdown(
     """
@@ -1750,7 +1981,9 @@ st.markdown(
 )
 
 
+# --------------------------------------------------
 # CINEMATIC HERO
+# --------------------------------------------------
 
 st.markdown(
     """
@@ -1829,7 +2062,9 @@ main_col, category_col = st.columns(
 )
 
 
+# ==================================================
 # LEFT COLUMN - MOVIE DISCOVERY
+# ==================================================
 
 with main_col:
 
@@ -1989,68 +2224,17 @@ with main_col:
             f"**Top matches for {html.escape(selected_movie)}**"
         )
 
-        poster_palettes = {
-            "Action": ("#8B2635", "#25152F", "⚡"),
-            "Adventure": ("#0E7490", "#172554", "🧭"),
-            "Animation": ("#7C3AED", "#312E81", "✨"),
-            "Children": ("#0F766E", "#164E63", "🌟"),
-            "Comedy": ("#B45309", "#713F12", "☀️"),
-            "Crime": ("#475569", "#111827", "🔎"),
-            "Documentary": ("#365314", "#1C3524", "🎥"),
-            "Drama": ("#9D174D", "#3F1539", "🎭"),
-            "Fantasy": ("#6D28D9", "#2E1065", "🪄"),
-            "Horror": ("#7F1D1D", "#1F1118", "🌙"),
-            "Mystery": ("#4338CA", "#1E1B4B", "🧩"),
-            "Romance": ("#BE185D", "#500724", "💫"),
-            "Sci-Fi": ("#0369A1", "#172554", "🚀"),
-            "Thriller": ("#334155", "#111827", "🎬"),
-            "War": ("#57534E", "#292524", "⚔️"),
-            "Western": ("#92400E", "#451A03", "🤠"),
+        score_by_title = {
+            str(row["title"]): float(row["similarity_score"])
+            for _, row in recommendations.iterrows()
         }
 
-        card_columns = st.columns(5, gap="small")
-
-        for index, (_, row) in enumerate(recommendations.iterrows()):
-            movie_title = str(row["title"])
-            safe_title = html.escape(movie_title)
-            score = float(row["similarity_score"])
-            metadata = get_movie_record(movie_title) or {}
-            movie_year = html.escape(str(metadata.get("year", "")))
-            genre_text = str(metadata.get("genres", "Unknown"))
-            safe_genres = html.escape(genre_text.replace("|", " · "))
-            primary_genre = genre_text.split("|")[0] if genre_text else "Default"
-            palette = poster_palettes.get(
-                primary_genre,
-                ("#155E75", "#172554", "🎬")
-            )
-
-            with card_columns[index]:
-                st.markdown(
-                    f"""
-                    <div class="cm-recommendation-card">
-                        <div class="cm-poster-cover"
-                             style="--poster-a:{palette[0]};--poster-b:{palette[1]};">
-                            <div class="cm-poster-top">
-                                <span>CINEMATCH AI</span>
-                                <span>{index + 1:02d}</span>
-                            </div>
-                            <div class="cm-poster-symbol">{palette[2]}</div>
-                            <div class="cm-poster-bottom">
-                                <div class="cm-poster-title">{safe_title}</div>
-                                <div class="cm-poster-year">{movie_year}</div>
-                            </div>
-                        </div>
-                        <div class="cm-card-details">
-                            <div class="cm-match-line">
-                                <span class="cm-match-label">AI MATCH</span>
-                                <span class="cm-match-value">{score:.1%}</span>
-                            </div>
-                            <div class="cm-card-genre">{safe_genres}</div>
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True
-                )
+        render_original_cinematic_gallery(
+            recommendations["title"].astype(str).tolist(),
+            heading="Original cinematic artwork",
+            score_by_title=score_by_title,
+            max_items=5,
+        )
 
         st.caption(
             "Match percentages indicate content similarity, "
@@ -2123,9 +2307,9 @@ with main_col:
         )
 
 
-# --------------------------------------------------
+# ==================================================
 # RIGHT COLUMN - GENRE DISCOVERY
-# --------------------------------------------------
+# ==================================================
 
 with category_col:
     st.markdown(
@@ -2225,6 +2409,9 @@ st.markdown(
         Discover. Match. Watch.
         <br>
         Intelligent movie discovery powered by Python and Machine Learning.
+        <br>
+        Some movie-related images may be sourced from Wikimedia Commons; individual creators and licenses are credited beside each image.
+        CineMatch AI is not affiliated with Wikimedia Commons or the depicted works.
     </div>
     """,
     unsafe_allow_html=True
