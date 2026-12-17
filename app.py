@@ -3,6 +3,7 @@ import html
 import random
 from pathlib import Path
 from cinematic_artwork import build_original_artwork_card
+from dataset_setup import ensure_movielens_data
 
 import pandas as pd
 import streamlit as st
@@ -813,6 +814,8 @@ div[data-baseweb="select"] > div {
 @st.cache_resource
 def load_recommendation_system():
 
+    ensure_movielens_data()
+
     movies = recommender.load_movies()
 
     tfidf, tfidf_matrix = recommender.build_model(movies)
@@ -823,6 +826,8 @@ def load_recommendation_system():
 @st.cache_resource
 def load_collaborative_system():
     """Load ratings and build the user-based collaborative filtering model."""
+
+    ensure_movielens_data()
 
     base_dir = Path(__file__).resolve().parent
     ratings_path = base_dir / "data" / "ratings.csv"
