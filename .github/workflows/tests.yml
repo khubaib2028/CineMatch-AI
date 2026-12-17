@@ -1,0 +1,64 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Download MovieLens Latest Small dataset
+        run: |
+          python - <<'PY'
+          from io import BytesIO
+          from pathlib import Path
+          from urllib.request import urlopen
+          from zipfile import ZipFile
+
+          url = "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip"
+          archive_bytes = urlopen(url, timeout=90).read()
+          destination = Path("data")
+          destination.mkdir(exist_ok=True)
+
+          with ZipFile(BytesIO(archive_bytes)) as archive:
+              for filename in ("movies.csv", "ratings.csv", "tags.csv", "links.csv"):
+                  matches = [name for name in archive.namelist() if name.endswith(f"/{filename}")]
+                  if not matches:
+                      raise RuntimeError(f"{filename} was not found in the MovieLens archive")
+                  (destination / filename).write_bytes(archive.read(matches[0]))
+          PY
+
+      - name: Compile application modules
+        run: python -m py_compile app.py recommender.py collaborative_recommender.py hybrid_recommender.py cinematic_artwork.py
+
+      - name: Run test suite
+        run: python -m pytest -q
